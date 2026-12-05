@@ -34,15 +34,14 @@ Mobile sẽ làm sau, nên code phải chuyển được sang mobile (xem quy t�
 
 ## Giai đoạn hiện tại
 
-**Chờ chơi thử: Cổng 1 và Cổng 2.** Theo yêu cầu của người làm game (05/12/2026), Claude đã làm liền từ giai đoạn 1 tới 4 mà không dừng ở các cổng. Hai cổng vẫn chưa qua, cần người làm game tự chơi thử và xác nhận.
+**Chờ chơi thử: Cổng 2.** Claude đã làm liền từ giai đoạn 1 tới 4 theo yêu cầu của người làm game (05/12/2026). Cổng 1 đã qua; Cổng 2 cần người làm game chơi thử và xác nhận.
 
 Việc cần làm:
 - Mở `Assets/Scenes/Farm.unity`, bấm Play, chơi từ đầu.
-- Cổng 1: tự tay đóng vài gói ở bàn đóng gói. Có muốn đóng thêm không? Chỗ nào khó chịu?
 - Cổng 2: chơi tiếp tới khi tự động hóa. Có chỗ nào kẹt, phải chờ quá lâu, hay chán không? Số liệu cân bằng sửa trong `Tools/balance.json`, chạy `python Tools/balance_sim.py`, rồi bấm menu "Seedlionaire/Apply Balance JSON".
 - Cảnh được dựng bằng code: sửa xong builder thì bấm "Seedlionaire/Build Farm Scene" (và "Build Packing Prototype Scene").
 
-Sau khi qua hai cổng: giai đoạn 5, lên Steam (tài khoản Steamworks, trang cửa hàng, bản build Windows, thay font và có thể thêm model Kenney/Quaternius).
+Sau khi qua Cổng 2: giai đoạn 5, lên Steam (tài khoản Steamworks, trang cửa hàng, bản build Windows, thay font và có thể thêm model Kenney/Quaternius).
 
 Lộ trình: 0 Học nền tảng → 1 Bản thử đóng gói → [Cổng 1] → 2 Đủ vòng chơi → 3 Tự động hóa và cân bằng → [Cổng 2] → 4 Hình ảnh, âm thanh, hài hước → 5 Lên Steam.
 
@@ -50,7 +49,7 @@ Lộ trình: 0 Học nền tảng → 1 Bản thử đóng gói → [Cổng 1] �
 
 - [ ] 0. Học nền tảng
 - [x] 1. Bản thử đóng gói
-- [ ] Cổng 1: đóng gói có vui không? (chờ người làm game chơi thử)
+- [x] Cổng 1: đóng gói có vui không?
 - [x] 2. Đủ vòng chơi
 - [x] 3. Tự động hóa và cân bằng
 - [ ] Cổng 2: chơi hết tới 1 tỷ, không chỗ nào kẹt hay chán quá lâu (chờ người làm game chơi thử)
@@ -77,6 +76,7 @@ Claude tự cập nhật mục "Giai đoạn hiện tại" và "Tiến độ" tr
 - 05/12/2026 · Giai đoạn 1 · xong · bàn đóng gói vật lý: múc, đổ, ép túi, dán nhãn, bán. Chưa qua Cổng 1.
 - 05/12/2026 · Giai đoạn 2–3 · xong · nông trại đủ 5 công đoạn, 5 cấp mỗi công đoạn, mở rộng máy, thương hiệu, tự lưu, tính bù vắng mặt. Mô phỏng cân bằng: khoảng 3,7 giờ tới 1 tỷ gói. Chưa qua Cổng 2.
 - 05/12/2026 · Giai đoạn 4 · xong (bản đầu) · 49 âm thanh tự tổng hợp + âm nền, bầu trời, hậu kỳ, sửa giao diện. Người làm game cho phép làm liền không dừng ở cổng; hai cổng chờ chơi thử.
+- 05/12/2026 · Cổng 1 · đạt · người làm game chơi thử và xác nhận đóng gói vui.
 
 ## Công nghệ
 
