@@ -46,7 +46,7 @@ grade_over | Hơi dư... | A bit heavy...
 
 # ---- Tên game, màn hình bắt đầu ----
 game_title | MÈ 1 TỶ GÓI | A BILLION SESAME PACKS
-game_tagline | Một con dao, một cái thúng, và một mục tiêu hơi bị phi lý. | One knife, one basket, and a slightly unreasonable goal.
+game_tagline | Một cái muỗng, một cái túi, và một mục tiêu hơi bị phi lý. | One scoop, one bag, and a slightly unreasonable goal.
 btn_play | Bắt đầu | Start
 btn_continue | Chơi tiếp | Continue
 btn_new_game | Chơi lại từ đầu | New game

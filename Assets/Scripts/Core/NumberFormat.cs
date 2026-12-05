@@ -31,6 +31,13 @@ namespace Seedlionaire.Core
         }
 
         /// <summary>Số đầy đủ, luôn có dấu phân cách nghìn (vd. bộ đếm 1.000.000.000).</summary>
+        /// <summary>Phần trăm theo ngôn ngữ (0,0012 → "0,12" hoặc "0.12"). Nhỏ thì hiện nhiều số lẻ hơn.</summary>
+        public static string Percent(double fraction) =>
+            (fraction * 100d).ToString(fraction < 0.01 ? "0.0000" : "0.00", Culture);
+
+        /// <summary>Hệ số nhân, vd. 1,5 (VI) hoặc 1.5 (EN).</summary>
+        public static string Mult(double value) => value.ToString("0.##", Culture);
+
         public static string Full(double value) => Math.Floor(value).ToString("#,0", Culture);
 
         public static string Money(double value) => Loc.Get("money_format", Short(value));

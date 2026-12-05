@@ -175,7 +175,7 @@ namespace Seedlionaire.UI
                 c.title.text = Loc.Get("stage_" + s.ToString().ToLowerInvariant());
                 string cur = Loc.Get("card_current", Loc.Get(StationSign.LevelNameKey(s, lv)));
                 if (up.IsAutomated(s)) cur += "\n" + Loc.Get("card_auto", NumberFormat.Short(up.AutoRate(s)), up.Units(s));
-                else if (lv >= 1) cur += "\n" + Loc.Get("card_manual_mult", up.ManualMult(s).ToString("0.#"));
+                else if (lv >= 1) cur += "\n" + Loc.Get("card_manual_mult", NumberFormat.Mult(up.ManualMult(s)));
                 else cur += "\n" + Loc.Get("card_manual");
                 c.current.text = cur;
 
@@ -206,10 +206,10 @@ namespace Seedlionaire.UI
 
             brandTitle.text = Loc.Get("brand_title");
             var nb = up.NextBrand;
-            string info = Loc.Get("brand_current", up.BrandMultiplier.ToString("0.##"), NumberFormat.Money(w.AutoPackPrice));
+            string info = Loc.Get("brand_current", NumberFormat.Mult(up.BrandMultiplier), NumberFormat.Money(w.AutoPackPrice));
             if (nb != null)
             {
-                info += "\n▶ " + Loc.Get(nb.nameKey) + " (×" + nb.mult.ToString("0.#") + ")";
+                info += "\n▶ " + Loc.Get(nb.nameKey) + " (×" + NumberFormat.Mult(nb.mult) + ")";
                 brandBuy.Label().text = Loc.Get("btn_upgrade", NumberFormat.Money(nb.cost));
                 brandBuy.interactable = w.Money >= nb.cost;
             }

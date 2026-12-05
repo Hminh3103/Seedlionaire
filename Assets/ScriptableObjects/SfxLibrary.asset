@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 754863bbb0816aa45bd7e52603c0470f, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::Seedlionaire.Core.SfxLibrary
+  entries:
+  - id: amb_farm
+    clips:
+    - {fileID: 8300000, guid: 7d485d7ea112024469a1e07991b38a98, type: 3}
+    volume: 0.35
+  - id: bundle_drop
+    clips:
+    - {fileID: 8300000, guid: 0638afe0e156b7444a7bd4da6b11fdf0, type: 3}
+    - {fileID: 8300000, guid: c6e3fde6873515041b5c55fe5095c005, type: 3}
+    volume: 0.85
+  - id: buy
+    clips:
+    - {fileID: 8300000, guid: 5851dd31133e17b419263ace690a0554, type: 3}
+    volume: 0.85
+  - id: buyer_talk
+    clips:
+    - {fileID: 8300000, guid: e7ca585600a641c4aa8ef18f359103ae, type: 3}
+    - {fileID: 8300000, guid: 59cfc2af586dd754fb8a3b0eb573c5d3, type: 3}
+    - {fileID: 8300000, guid: 8e4e64d630d1a484ab9499940bbba662, type: 3}
+    - {fileID: 8300000, guid: 053123e3d2efbbc4397b2e4edb7b65c9, type: 3}
+    volume: 0.7
+  - id: click
+    clips:
+    - {fileID: 8300000, guid: 68948dce93d1f8b409229b8a03329e4d, type: 3}
+    volume: 0.6
+  - id: clunk
+    clips:
+    - {fileID: 8300000, guid: 2c9d167e20d04504a8e403d738d13da8, type: 3}
+    - {fileID: 8300000, guid: 7cad386a76857354485edf3fc6641011, type: 3}
+    - {fileID: 8300000, guid: 827fd14fed162ea45a48b7e79adc7267, type: 3}
+    volume: 0.85
+  - id: cut
+    clips:
+    - {fileID: 8300000, guid: 29c9ef2f2b9e57b448e2d6d9920bc52c, type: 3}
+    - {fileID: 8300000, guid: 6c436007e8e7b834c9356126237f9f28, type: 3}
+    - {fileID: 8300000, guid: 6d2f748d33fd7e04b9de0bdb69c8a055, type: 3}
+    volume: 0.85
+  - id: deny
+    clips:
+    - {fileID: 8300000, guid: 7a47a302a7c2ffb42abc5f1cd1a6bf0c, type: 3}
+    volume: 0.85
+  - id: ending
+    clips:
+    - {fileID: 8300000, guid: c14fe3019ffba4945b031369b772f6e7, type: 3}
+    volume: 0.85
+  - id: grab
+    clips:
+    - {fileID: 8300000, guid: 81f2d6bd47b91764d9aba44883ffe54d, type: 3}
+    - {fileID: 8300000, guid: d85df3882d248a4428363f1d29b7218c, type: 3}
+    - {fileID: 8300000, guid: 38377a507fd46744594ecd41f00501c7, type: 3}
+    volume: 0.85
+  - id: label_stick
+    clips:
+    - {fileID: 8300000, guid: 6f8f017607c9fa84893e7ea268cf6256, type: 3}
+    - {fileID: 8300000, guid: f8ea0457503bccf4586f1b7d371c32b9, type: 3}
+    volume: 0.85
+  - id: lever
+    clips:
+    - {fileID: 8300000, guid: 9579254718b5eeb4abac329618fd194a, type: 3}
+    volume: 0.85
+  - id: menu_close
+    clips:
+    - {fileID: 8300000, guid: 7b9153f01a5e06445b226e5c4e4e45ad, type: 3}
+    volume: 0.85
+  - id: menu_open
+    clips:
+    - {fileID: 8300000, guid: d4e3069529c1c4442ab2b93bcbff226f, type: 3}
+    volume: 0.85
+  - id: order_done
+    clips:
+    - {fileID: 8300000, guid: b193b3061d0cd544ba0e891488363853, type: 3}
+    volume: 0.85
+  - id: paper
+    clips:
+    - {fileID: 8300000, guid: 15960728eaa24da4f88a53ec45f13ec0, type: 3}
+    - {fileID: 8300000, guid: aefb6d49fce4d1844968d22cb8f731f4, type: 3}
+    - {fileID: 8300000, guid: eb8a9b1df61e4a74c9046c6afdd73373, type: 3}
+    volume: 0.7
+  - id: reject
+    clips:
+    - {fileID: 8300000, guid: f6082304efe17414a83a240f0f00a521, type: 3}
+    volume: 0.85
+  - id: roast
+    clips:
+    - {fileID: 8300000, guid: 239ae99091a5cdd4485641f3bf14cc73, type: 3}
+    - {fileID: 8300000, guid: 6c7c2c977f769a34e8f72eabf1da761c, type: 3}
+    - {fileID: 8300000, guid: 1198bd3598c94094bbfe4c3e60674460, type: 3}
+    volume: 0.6
+  - id: seal
+    clips:
+    - {fileID: 8300000, guid: 9ec7f93e45420f44986bc6f051d09838, type: 3}
+    - {fileID: 8300000, guid: a672f31ba0e5ebf489279b974c618f23, type: 3}
+    volume: 0.85
+  - id: seed_pour
+    clips:
+    - {fileID: 8300000, guid: f556ed5280a655c408050523e7b6c053, type: 3}
+    - {fileID: 8300000, guid: 527013d9517294d45877d3dc42114c7a, type: 3}
+    volume: 0.5
+  - id: seed_tick
+    clips:
+    - {fileID: 8300000, guid: 7d26a3d053e04b5488301fab120b8948, type: 3}
+    - {fileID: 8300000, guid: e1b6fa116980a1441b2481957d7f0e51, type: 3}
+    - {fileID: 8300000, guid: a8731d1113e7a9241b5d98d62df02813, type: 3}
+    - {fileID: 8300000, guid: e821a4e5c1b7c2d4abd8fa15a897080b, type: 3}
+    volume: 0.35
+  - id: sell
+    clips:
+    - {fileID: 8300000, guid: f1d198aafd32135438fc1993974d0a04, type: 3}
+    - {fileID: 8300000, guid: b3e2afa4c05a1c140b92b249ac194556, type: 3}
+    volume: 0.85
+  - id: sell_perfect
+    clips:
+    - {fileID: 8300000, guid: c958b3cea8629994eb47d6816d06f39b, type: 3}
+    volume: 0.85
+  - id: thresh
+    clips:
+    - {fileID: 8300000, guid: 712a836276cec16459008419d3de18ad, type: 3}
+    - {fileID: 8300000, guid: fe4eee2fc16eed3488771c45f3ec8bc0, type: 3}
+    - {fileID: 8300000, guid: 034a767b97416ce4d80682704ac4a68a, type: 3}
+    volume: 0.85
+  - id: winnow
+    clips:
+    - {fileID: 8300000, guid: e8940ca0f9a654e4a8c0cb8832453af4, type: 3}
+    - {fileID: 8300000, guid: ed39d465f2bd7e049a8e4bf9925324f7, type: 3}
+    volume: 0.6

@@ -56,6 +56,7 @@ namespace Seedlionaire.EditorTools
             RenderSettings.ambientSkyColor = new Color(0.75f, 0.8f, 0.9f);
             RenderSettings.ambientEquatorColor = new Color(0.7f, 0.68f, 0.6f);
             RenderSettings.ambientGroundColor = new Color(0.45f, 0.4f, 0.32f);
+            LookAndSoundBuilder.ApplyLook();
             return lightGo;
         }
 
@@ -72,8 +73,8 @@ namespace Seedlionaire.EditorTools
             SetField(pool, "pelletPhysics", SeedPhysics());
 
             var sfx = sys.AddComponent<Sfx>();
-            var lib = AssetDatabase.LoadAssetAtPath<SfxLibrary>(SfxLibraryPath);
-            if (lib != null) SetField(sfx, "library", lib);
+            LookAndSoundBuilder.BuildSfxLibrary();
+            SetField(sfx, "library", AssetDatabase.LoadAssetAtPath<SfxLibrary>(SfxLibraryPath));
 
             sys.AddComponent<HUD>();
             sys.AddComponent<Crosshair>();

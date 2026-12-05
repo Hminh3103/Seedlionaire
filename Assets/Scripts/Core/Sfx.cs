@@ -40,6 +40,28 @@ namespace Seedlionaire.Core
                 s.rolloffMode = AudioRolloffMode.Linear;
                 sources[i] = s;
             }
+            StartAmbience();
+        }
+
+        // Âm thanh nền (gió, chim) phát lặp lại, không định vị 3D.
+        AudioSource ambience;
+        float ambienceVolume;
+
+        void StartAmbience()
+        {
+            if (!map.TryGetValue("amb_farm", out var e) || e.clips == null || e.clips.Length == 0 || e.clips[0] == null) return;
+            ambience = gameObject.AddComponent<AudioSource>();
+            ambience.clip = e.clips[0];
+            ambience.loop = true;
+            ambience.spatialBlend = 0f;
+            ambienceVolume = e.volume;
+            ambience.volume = ambienceVolume * MasterVolume;
+            ambience.Play();
+        }
+
+        void Update()
+        {
+            if (ambience != null) ambience.volume = ambienceVolume * MasterVolume;
         }
 
         void OnDestroy() { if (instance == this) instance = null; }

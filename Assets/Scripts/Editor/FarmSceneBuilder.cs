@@ -41,6 +41,7 @@ namespace Seedlionaire.EditorTools
 
             var world = new GameObject("World").transform;
             Box("Ground", world, new Vector3(0f, -0.05f, 0f), new Vector3(90f, 0.1f, 90f), grass);
+            Box("FarGround", world, new Vector3(0f, -0.12f, 0f), new Vector3(1200f, 0.1f, 1200f), Mat("FarGrass", new Color(0.5f, 0.72f, 0.38f)), false);
             Box("Path_Yard", world, new Vector3(9f, 0.005f, 1f), new Vector3(12f, 0.02f, 3f), dirt, false);
             Box("Path_Field", world, new Vector3(0f, 0.005f, -5f), new Vector3(2.5f, 0.02f, 4f), dirt, false);
             BuildFence(world);

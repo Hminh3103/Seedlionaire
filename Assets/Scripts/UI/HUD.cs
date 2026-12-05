@@ -100,7 +100,7 @@ namespace Seedlionaire.UI
             counter.text = Loc.Get("hud_packages", NumberFormat.Full(shownPackages));
             money.text = NumberFormat.Money(shownMoney);
             goal.text = Loc.Get("hud_goal", NumberFormat.Short(w.Config.goalPackages),
-                (w.GoalProgress * 100d).ToString(w.GoalProgress < 0.01 ? "0.0000" : "0.00"));
+                NumberFormat.Percent(w.GoalProgress));
             rate.text = AutoRate > 0 ? Loc.Get("hud_rate", NumberFormat.Rate(AutoRate)) : "";
             var buyer = Buyer.Instance;
             orderCardGo.SetActive(buyer != null);
