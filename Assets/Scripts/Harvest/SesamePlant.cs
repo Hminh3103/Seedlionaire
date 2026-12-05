@@ -21,13 +21,18 @@ namespace Seedlionaire.Harvest
         float growth = 1f;        // 0..1, 1 = chín
         Vector3 fullScale;
         float shake;
+        CapsuleCollider col;
+        float colHeight, colRadius;
 
         public bool IsRipe => growth >= 1f;
 
         void Awake()
         {
             if (stalks != null) fullScale = stalks.localScale;
+            col = GetComponent<CapsuleCollider>();
+            if (col != null) { colHeight = col.height; colRadius = col.radius; }
             growth = Random.Range(0.85f, 1f) >= 0.9f ? 1f : Random.Range(0.6f, 1f);
+            UpdateVisual();
         }
 
         void OnEnable() => all.Add(this);
@@ -56,11 +61,17 @@ namespace Seedlionaire.Harvest
             Sfx.Play("cut", transform.position, spawnBundle ? 1f : 0.3f, Random.Range(0.9f, 1.1f));
             if (spawnBundle && bundlePrefab != null)
             {
-                var go = Instantiate(bundlePrefab, transform.position + Vector3.up * 0.6f, Quaternion.Euler(0f, Random.Range(0, 360f), 90f));
+                // Bó mè văng ra phía người chơi, ngoài thân cây, để nhặt được ngay.
+                Vector3 toward = Random.insideUnitSphere;
+                var cam = Camera.main;
+                if (cam != null) toward = cam.transform.position - transform.position;
+                toward.y = 0f;
+                toward = toward.sqrMagnitude > 0.001f ? toward.normalized : Vector3.forward;
+                var go = Instantiate(bundlePrefab, transform.position + toward * 0.6f + Vector3.up * 0.5f, Quaternion.Euler(0f, Random.Range(0, 360f), 90f));
                 var b = go.GetComponent<SesameBundle>();
                 if (b != null && UpgradeState.Instance != null) b.Grams = UpgradeState.Instance.Config.bundleGrams * Mult;
                 var rb = go.GetComponent<Rigidbody>();
-                if (rb != null) rb.linearVelocity = Vector3.up * 2f + Random.insideUnitSphere;
+                if (rb != null) rb.linearVelocity = Vector3.up * 1.2f + toward * 0.4f;
             }
             UpdateVisual();
         }
@@ -84,6 +95,13 @@ namespace Seedlionaire.Harvest
             if (stalks == null) return;
             float g = Mathf.Max(0.08f, growth);
             stalks.localScale = new Vector3(fullScale.x * Mathf.Lerp(0.6f, 1f, g), fullScale.y * g, fullScale.z * Mathf.Lerp(0.6f, 1f, g));
+            if (col != null)
+            {
+                // Va chạm co theo cây: cây vừa cắt thì thấp, không che bó mè nằm cạnh.
+                col.radius = colRadius * Mathf.Lerp(0.5f, 1f, g);
+                col.height = Mathf.Max(colHeight * g, col.radius * 2f);
+                col.center = new Vector3(0f, col.height * 0.5f, 0f);
+            }
         }
     }
 }

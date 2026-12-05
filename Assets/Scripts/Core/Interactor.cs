@@ -29,6 +29,7 @@ namespace Seedlionaire.Core
             commands = GetComponentInParent<IPlayerCommands>();
             int seeds = LayerMask.NameToLayer("Seeds");
             if (seeds >= 0) mask &= ~(1 << seeds);
+            mask &= ~(1 << PlayerLayer.Apply(this));
         }
 
         void Update()

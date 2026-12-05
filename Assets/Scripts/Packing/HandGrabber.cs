@@ -46,6 +46,7 @@ namespace Seedlionaire.Packing
             if (viewCamera == null) viewCamera = GetComponentInChildren<Camera>().transform;
             int seeds = LayerMask.NameToLayer("Seeds");
             if (seeds >= 0) mask &= ~(1 << seeds);
+            mask &= ~(1 << PlayerLayer.Apply(this));
             var interactor = GetComponent<Interactor>();
             if (interactor != null) interactor.HandBusy = () => held != null || Hovered != null;
         }
