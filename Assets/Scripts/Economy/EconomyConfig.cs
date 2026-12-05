@@ -23,6 +23,10 @@ namespace Seedlionaire.Economy
         [Tooltip("Gói tự tay đóng 'hoàn hảo' (lệch dưới 3g, có nhãn) được thưởng thêm.")]
         public float perfectBonus = 1.5f;
 
+        [Header("Chỉ để thử game (nhớ trả về 1 trước khi phát hành)")]
+        [Tooltip("Nhân giá bán mọi gói (tay và máy). 1 = bình thường.")]
+        public double testPriceMultiplier = 100d;
+
         [Header("Tự động lưu và vắng mặt")]
         public float autosaveSeconds = 30f;
         [Tooltip("Tính bù sản lượng tối đa bao nhiêu giờ khi vắng mặt.")]

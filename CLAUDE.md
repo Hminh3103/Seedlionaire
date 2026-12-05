@@ -28,7 +28,7 @@ Bản thiết kế đầy đủ: https://claude.ai/artifact/2ZL7VPf2pUyh1UiaDhTt
 - Một khu nông trại: ruộng mè, sân phơi, nhà kho đóng gói, cổng giao hàng.
 - Một loại mè, khoảng 4–5 cấp tự động hóa mỗi công đoạn, một nhân vật người thu mua.
 - Tiếng Việt và tiếng Anh.
-- **KHÔNG làm trong v1**: mobile, chơi mạng, nông sản khác, hình tự làm toàn bộ bằng Blender.
+- **KHÔNG làm trong v1**: mobile, chơi mạng, nông sản khác, hình tự làm toàn bộ bằng Blender. (Được dùng Blender cho những vật không có bản CC0: cây mè, dụng cụ, máy móc. Script dựng đặt ở `Tools/blender/`, model xuất ra `Assets/Art/Generated/`.)
 
 Mobile sẽ làm sau, nên code phải chuyển được sang mobile (xem quy tắc kỹ thuật).
 
@@ -116,7 +116,7 @@ Claude tự cập nhật mục "Giai đoạn hiện tại" và "Tiến độ" tr
 
 (Ghi các ý tưởng phát sinh ở đây, chưa làm.)
 
-- Thay khối hình bằng model CC0 (Kenney Farm Kit, Quaternius) cho nhà kho, xe tải, máy móc, chú Tư.
+- Thay khối hình bằng model CC0 (Kenney Farm Kit, Quaternius) cho nhà kho, xe tải, máy móc, chú Tư. (06/12/2026: đã thêm hàng rào, cây cỏ, nhà nền, xe tải qua `ArtLibrary.cs`; cây mè dựng bằng Blender, chưa gắn vào cảnh; còn dụng cụ, máy móc, chú Tư.)
 - Font tiếng Việt riêng có giấy phép OFL (vd. Baloo 2, Be Vietnam Pro) đặt ở `Assets/Resources/Fonts/GameFont`.
 - Nhạc nền nhẹ (hiện chỉ có tiếng gió và chim).
 - Shader kiểu đất sét (viền tối, vân tay mờ) thay cho URP Lit.

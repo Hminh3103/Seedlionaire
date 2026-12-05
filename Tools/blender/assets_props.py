@@ -1,0 +1,381 @@
+"""
+Dựng các vật nhỏ: bó mè, trạm làm tay, dụng cụ cấp 1, đồ trên bàn đóng gói.
+Ảnh mẫu: Docs/References/3D_References/.
+
+Chạy nền:  blender --background --factory-startup --python Tools/blender/assets_props.py
+Chỉ dựng vài vật: đặt biến môi trường SEED_ONLY="Tool_Sickle,SeedBin"
+"""
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import importlib
+
+import seedkit as K
+
+importlib.reload(K)
+from mathutils import Vector
+
+THUMBS = r"D:/07. Unity/Projects/Seedlionaire/Temp/thumbs"
+
+
+# ======================= Ruộng mè =======================
+def sesame_bundle():
+    """Bó mè đã cắt, cao ~0,7 m, gốc ở GIỮA bó (khớp collider trong game)."""
+    rng = random.Random(3)
+    parts = []
+    for i in range(24):
+        a = rng.uniform(0, 2 * math.pi)
+        rr = math.sqrt(rng.random()) * 0.075
+        x, y = math.cos(a) * rr, math.sin(a) * rr
+        lean = 0.18 + rr * 2.0
+        h = rng.uniform(0.62, 0.72)
+        # thân xòe ra ở hai đầu, bó lại ở giữa (chỗ buộc dây)
+        top = Vector((x * (1 + lean * 3), y * (1 + lean * 3), h * 0.5))
+        bot = Vector((x * (1 + lean * 1.2), y * (1 + lean * 1.2), -h * 0.5))
+        mid = (top + bot) / 2
+        d = top - bot
+        c = K.cyl(f"st{i}", 0.011, d.length, mid, "Stalk" if i % 3 else "StalkLight", verts=6, bevel=0)
+        c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+        parts.append(c)
+        # đầu cắt sáng màu ở dưới
+        parts.append(K.cyl(f"cut{i}", 0.0115, 0.01, bot, "StalkLight", verts=6, bevel=0))
+        # quả mè ở đầu trên
+        for k in range(3):
+            p = top - d.normalized() * (0.03 + k * 0.045)
+            side = Vector((math.cos(a + k * 2.1), math.sin(a + k * 2.1), 0.0)) * 0.018
+            pod = K.cyl(f"pod{i}_{k}", 0.016, 0.065, p + side, "PodGreen" if k == 0 else "Stalk", verts=6, r2=0.004, bevel=0)
+            pod.rotation_euler = (d.normalized() + side * 12).to_track_quat("Z", "Y").to_euler()
+            parts.append(pod)
+    parts.append(K.torus("rope", 0.088, 0.018, (0, 0, -0.02), "Rope", major=16, minor=6))
+    parts.append(K.torus("rope2", 0.09, 0.016, (0, 0, 0.025), "Rope", major=16, minor=6))
+    parts.append(K.sphere("knot", 0.03, (0.09, -0.03, 0.0), "Rope", subdiv=1))
+    parts.append(K.cyl("tail", 0.012, 0.09, (0.11, -0.05, -0.05), "Rope", verts=6, rot=(30, 20, 0)))
+    K.finalize("SesameBundle")
+
+
+# ======================= Trạm làm tay =======================
+def thresh_tub():
+    """Thùng đập mè 1,3 x 1,1 x 0,7 m (gốc ở đáy giữa), đầy rơm mè. Chày đập vẫn là khối code."""
+    W, D, H, t = 1.3, 1.1, 0.7, 0.06
+    K.box("floor", (W, D, 0.06), (0, 0, 0.03), "WoodDark")
+    for k in range(3):  # 3 tấm ván mỗi thành
+        z = 0.06 + k * (H - 0.06) / 3 + (H - 0.06) / 6
+        hh = (H - 0.06) / 3 - 0.012
+        col = "Wood" if k % 2 == 0 else "WoodLight"
+        K.box(f"pf{k}", (W, t, hh), (0, -D / 2 + t / 2, z), col, bevel=0.012)
+        K.box(f"pb{k}", (W, t, hh), (0, D / 2 - t / 2, z), col, bevel=0.012)
+        K.box(f"pl{k}", (t, D - 2 * t, hh), (-W / 2 + t / 2, 0, z), col, bevel=0.012)
+        K.box(f"pr{k}", (t, D - 2 * t, hh), (W / 2 - t / 2, 0, z), col, bevel=0.012)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            K.box("post", (0.1, 0.1, H + 0.04), (sx * (W / 2 - 0.02), sy * (D / 2 - 0.02), (H + 0.04) / 2), "WoodDark", bevel=0.015)
+            # nẹp sắt góc
+            for z in (0.15, H - 0.12):
+                K.box("brk", (0.16, 0.012, 0.07), (sx * (W / 2 - 0.08), sy * (D / 2 + 0.006), z), "Iron", bevel=0.003)
+                K.box("brk2", (0.012, 0.16, 0.07), (sx * (W / 2 + 0.006), sy * (D / 2 - 0.08), z), "Iron", bevel=0.003)
+    K.box("straw", (W - 0.14, D - 0.14, 0.42), (0, 0, 0.27), "Straw", bevel=0.03)
+    K.sphere("heap", 1.0, (0.05, 0, 0.48), "Straw", subdiv=3, scale=(0.5, 0.4, 0.12), smooth=True)
+    rng = random.Random(5)
+    for i in range(40):
+        a = rng.uniform(0, math.pi)
+        L = rng.uniform(0.35, 0.6)
+        c = K.cyl(f"stalk{i}", 0.014, L, (rng.uniform(-0.45, 0.45), rng.uniform(-0.35, 0.35), 0.52 + rng.uniform(0, 0.1)),
+                  "Stalk" if i % 2 else "Straw", verts=6, bevel=0, rot=(90, 0, math.degrees(a)))
+        c.rotation_euler[1] = math.radians(rng.uniform(-15, 15))
+    for i in range(30):
+        K.sphere(f"seed{i}", 0.014, (rng.uniform(-0.5, 0.5), rng.uniform(-0.4, 0.4), 0.485), "Seeds", subdiv=1, scale=(1.5, 1, 0.6))
+    K.finalize("ThreshTub")
+
+
+def winnow_stand():
+    """Chân đỡ nong sảy 1 x 0,8 x 0,8 m. Cái nong là asset riêng (WinnowTray) vì nó lắc."""
+    W, D, H = 1.0, 0.8, 0.8
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            K.box("leg", (0.08, 0.08, H), (sx * (W / 2 - 0.05), sy * (D / 2 - 0.05), H / 2), "Wood", bevel=0.012)
+            K.box("cap", (0.1, 0.1, 0.04), (sx * (W / 2 - 0.05), sy * (D / 2 - 0.05), H + 0.02), "WoodDark", bevel=0.01)
+    for z, s in ((H - 0.06, 0.07), (0.22, 0.05)):
+        for sy in (-1, 1):
+            K.box("railx", (W - 0.1, 0.05, s), (0, sy * (D / 2 - 0.05), z), "WoodDark" if z < 0.5 else "Wood", bevel=0.008)
+        for sx in (-1, 1):
+            K.box("raily", (0.05, D - 0.1, s), (sx * (W / 2 - 0.05), 0, z), "WoodDark" if z < 0.5 else "Wood", bevel=0.008)
+    K.finalize("WinnowStand")
+
+
+def woven_disc(prefix, r, z, colA="Bamboo", colB="BambooDark", n=14, thick=0.008):
+    """Mặt đan tre: các nan đan chéo nhau, cắt theo hình tròn."""
+    step = 2 * r / n
+    for axis in (0, 1):
+        for i in range(n):
+            c = -r + step * (i + 0.5)
+            half = math.sqrt(max(r * r - c * c, 0.0001))
+            col = colA if (i + axis) % 2 == 0 else colB
+            size = (2 * half, step * 0.92, thick) if axis == 0 else (step * 0.92, 2 * half, thick)
+            loc = (0, c, z + axis * thick * 0.6) if axis == 0 else (c, 0, z + axis * thick * 0.6)
+            K.box(f"{prefix}{axis}_{i}", size, loc, col, bevel=0)
+
+
+def winnow_tray():
+    """Nong tre tròn r=0,55 m có mè, gốc ở đáy giữa."""
+    woven_disc("w", 0.53, 0.01, "WoodLight", "BambooDark")
+    K.torus("rim", 0.55, 0.035, (0, 0, 0.03), "BambooDark", major=28, minor=6)
+    K.torus("rim2", 0.53, 0.02, (0, 0, 0.06), "Bamboo", major=28, minor=6)
+    K.cyl("seeds", 0.44, 0.03, (0, 0, 0.035), "Seeds", verts=20, r2=0.36, bevel=0)
+    K.finalize("WinnowTray")
+
+
+def roast_stove():
+    """Bếp gạch tròn + chảo gang đầy mè rang. Cao ~1 m, gốc ở đáy giữa. Xẻng đảo vẫn là khối code."""
+    rows = 6
+    for row in range(rows):
+        z = 0.06 + row * 0.12
+        r = 0.47 - 0.13 * (row / (rows - 1)) ** 2
+        K.cyl(f"core{row}", r - 0.04, 0.12, (0, 0, z + 0.06), "BrickDark", verts=16, bevel=0)
+        n = 12
+        for i in range(n):
+            a = (i + 0.5 * (row % 2)) * 2 * math.pi / n
+            # chừa cửa lò phía trước (-Y) ở 3 hàng dưới
+            if row < 3 and abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < 0.45:
+                continue
+            col = "Brick" if (i + row) % 3 else "BrickDark"
+            b = K.box(f"b{row}_{i}", (0.22, 0.09, 0.105), (math.cos(a) * r, math.sin(a) * r, z + 0.06), col, bevel=0.012)
+            b.rotation_euler = (0, 0, a + math.pi / 2)
+    K.cyl("base", 0.5, 0.06, (0, 0, 0.03), "BrickDark", verts=16, bevel=0.01)
+    # cửa lò: lòng tối + lửa
+    K.box("mouth", (0.3, 0.12, 0.3), (0, -0.4, 0.24), "Soot", bevel=0.02)
+    K.cyl("arch", 0.15, 0.12, (0, -0.4, 0.39), "Soot", verts=10, rot=(90, 0, 0), bevel=0)
+    for i, (x, h) in enumerate(((-0.07, 0.12), (0, 0.17), (0.07, 0.11))):
+        K.cyl(f"flame{i}", 0.045, h, (x, -0.45, 0.12 + h / 2), "Fire", verts=6, r2=0.005, bevel=0)
+    K.torus("rimtop", 0.33, 0.045, (0, 0, 0.8), "BrickDark", major=20, minor=6)
+    # chảo gang
+    K.cyl("wok", 0.43, 0.16, (0, 0, 0.88), "Iron", verts=20, r2=0.24, rot=(180, 0, 0), bevel=0.01)
+    K.torus("wokrim", 0.43, 0.018, (0, 0, 0.96), "Iron", major=24, minor=6)
+    for sx in (-1, 1):
+        K.torus("handle", 0.06, 0.014, (sx * 0.49, 0, 0.96), "Iron", major=12, minor=6, rot=(90, 0, 0))
+    K.sphere("roasted", 1.0, (0, 0, 0.94), "Roasted", subdiv=3, scale=(0.39, 0.39, 0.075), smooth=True)
+    rng = random.Random(9)
+    for i in range(18):
+        a, rr = rng.uniform(0, 6.28), rng.uniform(0, 0.33)
+        K.sphere(f"rs{i}", 0.012, (math.cos(a) * rr, math.sin(a) * rr, 1.0 + 0.012 * (1 - rr / 0.33)), "WoodLight", subdiv=1, scale=(1.4, 1, 0.6))
+    K.finalize("RoastStove")
+
+
+# ======================= Dụng cụ (cấp 1) =======================
+def tool_sickle():
+    """Liềm bén: lưỡi cong sáng loáng, cán gỗ quấn vải đỏ. Dựng đứng, gốc ở đáy cán."""
+    outer, inner = [], []
+    cx, cz = 0.0, 0.48
+    for i in range(15):
+        a = math.radians(-70 + i * (250 / 14))
+        outer.append((cx + math.cos(a) * 0.17, cz + math.sin(a) * 0.17))
+        w = 0.1 * math.sin(math.pi * i / 14) ** 0.7 + 0.01
+        inner.append((cx + 0.02 + math.cos(a) * (0.17 - w), cz + math.sin(a) * (0.17 - w)))
+    verts = []
+    for (ox, oz), (ix, iz) in zip(outer, inner):
+        verts += [(ox, -0.003, oz), (ix, -0.016, iz), (ox, 0.003, oz), (ix, 0.016, iz)]
+    faces = []
+    for i in range(len(outer) - 1):
+        a, b = i * 4, (i + 1) * 4
+        faces += [(a, b, b + 1, a + 1), (a + 2, a + 3, b + 3, b + 2), (a, a + 2, b + 2, b), (a + 1, b + 1, b + 3, a + 3)]
+    K.mesh_obj("blade", verts, faces, "Steel")
+    K.cyl("ferrule", 0.031, 0.05, (0.06, 0, 0.30), "Gold", verts=8, bevel=0.003)
+    K.cyl("handle", 0.028, 0.3, (0.06, 0, 0.15), "Wood", verts=8, bevel=0.005)
+    K.cyl("grip", 0.032, 0.09, (0.06, 0, 0.1), "Red", verts=8, bevel=0.004)
+    K.cyl("end", 0.034, 0.03, (0.06, 0, 0.015), "WoodDark", verts=8, bevel=0.004)
+    K.sphere("sparkle", 0.015, (0.17, -0.01, 0.5), "GlowYellow", subdiv=0)
+    K.finalize("Tool_Sickle")
+
+
+def tool_double_flail():
+    """Chày đôi: cán dài + hai chày ngắn nối bằng dây da và khoen đồng. Dựng đứng."""
+    K.cyl("handle", 0.04, 0.85, (0, 0, 0.425), "Wood", verts=8, bevel=0.006)
+    for z in (0.05, 0.3, 0.6, 0.83):
+        K.cyl(f"ring{z}", 0.045, 0.035, (0, 0, z), "Gold", verts=8, bevel=0.003)
+    K.torus("link", 0.03, 0.008, (0, 0, 0.9), "Gold", major=10, minor=4, rot=(90, 0, 0))
+    for i, sx in enumerate((-1, 1)):
+        x = sx * 0.11
+        K.box(f"strap{i}", (0.1, 0.012, 0.025), (x * 0.5, 0, 0.92), "WoodDark", bevel=0.002)
+        b = K.cyl(f"beater{i}", 0.055, 0.34, (x + sx * 0.03, 0, 0.78), "Wood", verts=8, bevel=0.006, rot=(0, sx * 12, 0))
+        K.cyl(f"bring{i}", 0.06, 0.03, (x + sx * 0.06, 0, 0.92), "Gold", verts=8, bevel=0.003, rot=(0, sx * 12, 0))
+    K.finalize("Tool_DoubleFlail")
+
+
+def tool_premium_tray():
+    """Nong tre xịn: đan đều, vành sơn đỏ viền vàng. r = 0,4 m, nằm phẳng."""
+    woven_disc("w", 0.38, 0.01, "WoodLight", "Bamboo", n=16)
+    K.torus("wall", 0.41, 0.03, (0, 0, 0.005), "Bamboo", major=28, minor=6)
+    K.torus("rim", 0.4, 0.035, (0, 0, 0.03), "Red", major=28, minor=6)
+    K.torus("gold1", 0.4, 0.012, (0, 0, 0.068), "Gold", major=28, minor=4)
+    K.torus("gold2", 0.43, 0.01, (0, 0, 0.03), "Gold", major=28, minor=4)
+    K.finalize("Tool_PremiumTray")
+
+
+def tool_magic_paddle():
+    """Xẻng gỗ thần: cán dài, lưỡi rộng có vân xoáy, viền phát sáng nhẹ, nơ đỏ. Dựng đứng, lưỡi ở dưới."""
+    import bpy
+    def ellipse(nm, rx, rz, th, z, y, col):
+        o = K.cyl(nm, 1.0, th, (0, y, z), col, verts=20, rot=(90, 0, 0), bevel=0.012)
+        o.scale = (rx, rz, 1)  # scale cục bộ trước khi xoay: X rộng, "Y cục bộ" thành chiều cao
+        return o
+    ellipse("blade", 0.13, 0.17, 0.035, 0.18, 0, "WoodLight")
+    ellipse("glow", 0.145, 0.185, 0.014, 0.18, 0.012, "MagicGlow")
+    for i, (x, z, r) in enumerate(((-0.035, 0.13, 0.045), (0.04, 0.23, 0.04))):
+        K.torus(f"swirl{i}", r, 0.009, (x, -0.019, z), "WoodDark", major=14, minor=4, rot=(90, 0, 0))
+        K.torus(f"swirlIn{i}", r * 0.45, 0.008, (x, -0.019, z), "WoodDark", major=10, minor=4, rot=(90, 0, 0))
+    K.cyl("neck", 0.05, 0.08, (0, 0, 0.37), "WoodLight", verts=10, r2=0.03, bevel=0.004)
+    K.cyl("handle", 0.032, 0.5, (0, 0, 0.66), "Wood", verts=10, bevel=0.006)
+    K.cyl("knob", 0.042, 0.05, (0, 0, 0.93), "WoodDark", verts=10, bevel=0.008)
+    K.cyl("bow", 0.037, 0.04, (0, 0, 0.84), "Red", verts=10, bevel=0.004)
+    K.sphere("bowknot", 0.025, (0, -0.035, 0.84), "Red", subdiv=1)
+    K.box("bowtail1", (0.014, 0.03, 0.08), (0.03, -0.035, 0.8), "Red", bevel=0.003, rot=(0, 25, 0))
+    K.box("bowtail2", (0.014, 0.03, 0.07), (-0.025, -0.035, 0.8), "Red", bevel=0.003, rot=(0, -20, 0))
+    K.finalize("Tool_MagicPaddle")
+
+
+def scoop(name, L, r, handle_len, metal="Steel"):
+    """Muỗng xúc kiểu máng (như muỗng xúc bột): thân trụ nằm dọc X, đáy sau kín, miệng trước cắt xiên mở rộng,
+    cán gỗ ở đuôi. Miệng hướng +X. Gốc ở đáy giữa."""
+    import bmesh
+    import bpy
+    bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=r, depth=L, location=(0, 0, 0), rotation=(0, math.radians(90), 0))
+    o = bpy.context.active_object
+    bpy.ops.object.transform_apply(rotation=True)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    # bỏ nắp trước (+X)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.x > 0.9], context="FACES")
+    # cắt xiên: phần sau còn nguyên ống, từ 30% chiều dài trở đi mép trên hạ dần xuống miệng
+    x0 = -L / 2 + L * 0.3
+    slope = (r * 1.3) / (L / 2 - x0)
+    n = Vector((slope, 0, 1)).normalized()
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(x0, 0, r), plane_no=n, clear_outer=True)
+    # miệng loe nhẹ
+    for v in bm.verts:
+        t = max(0.0, (v.co.x - x0) / (L / 2 - x0))
+        v.co.y *= 1 + 0.12 * t
+    bm.to_mesh(o.data)
+    bm.free()
+    o.location = (0, 0, r)
+    K._finish(o, name + "_body", metal, 0, None, None)
+    sol = o.modifiers.new("Solid", "SOLIDIFY")
+    sol.thickness = max(0.006, r * 0.06)
+    sol.offset = -1
+    bv = o.modifiers.new("Bevel", "BEVEL")
+    bv.width = sol.thickness * 0.45
+    bv.segments = 2
+    bv.limit_method = "ANGLE"
+    back = -L / 2
+    K.cyl(name + "_collar", r * 0.32, r * 0.5, (back - r * 0.2, 0, r * 1.05), "SteelDark", verts=10, rot=(0, -80, 0), bevel=0.003)
+    ang = math.radians(10)
+    hx = back - r * 0.4 - math.cos(ang) * handle_len / 2
+    hz = r * 1.05 + math.sin(ang) * handle_len / 2
+    K.cyl(name + "_handle", r * 0.3, handle_len, (hx, 0, hz), "Wood", verts=10, r2=r * 0.36, rot=(0, -80, 0), bevel=0.005)
+    K.cyl(name + "_cap", r * 0.37, r * 0.2, (hx - math.cos(ang) * handle_len / 2, 0, hz + math.sin(ang) * handle_len / 2),
+          "WoodDark", verts=10, rot=(0, -80, 0), bevel=0.004)
+
+
+def tool_giant_scoop():
+    scoop("g", 0.4, 0.13, 0.26)
+    K.finalize("Tool_GiantScoop")
+
+
+# ======================= Bàn đóng gói =======================
+def seed_bin():
+    """Thùng gỗ chứa mè 0,5 x 0,45 x 0,3 m, rỗng bên trong (mè trong thùng do game vẽ). Gốc ở đáy giữa."""
+    W, D, H, t = 0.5, 0.45, 0.3, 0.025
+    K.box("floor", (W, D, t), (0, 0, t / 2), "WoodDark", bevel=0.004)
+    for k in range(2):
+        z = t + k * (H - t) / 2 + (H - t) / 4
+        hh = (H - t) / 2 - 0.006
+        col = "Wood" if k == 0 else "WoodLight"
+        K.box(f"f{k}", (W, t, hh), (0, -D / 2 + t / 2, z), col, bevel=0.006)
+        K.box(f"b{k}", (W, t, hh), (0, D / 2 - t / 2, z), col, bevel=0.006)
+        K.box(f"l{k}", (t, D - 2 * t, hh), (-W / 2 + t / 2, 0, z), col, bevel=0.006)
+        K.box(f"r{k}", (t, D - 2 * t, hh), (W / 2 - t / 2, 0, z), col, bevel=0.006)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            K.box("post", (0.05, 0.05, H + 0.02), (sx * (W / 2 - 0.01), sy * (D / 2 - 0.01), (H + 0.02) / 2), "WoodDark", bevel=0.008)
+    K.box("plate", (0.1, 0.006, 0.045), (0, -D / 2 - 0.002, 0.13), "Steel", bevel=0.002)
+    K.finalize("SeedBin")
+
+
+def delivery_crate():
+    """Sọt nhựa xanh 0,56 x 0,56 x 0,32 m có khe thoáng, rỗng. Gốc ở đáy giữa."""
+    W, H, t = 0.56, 0.32, 0.022
+    K.box("floor", (W, W, t), (0, 0, t / 2), "Green", bevel=0.004)
+    for i, (size, loc) in enumerate((((W, t, H), (0, -W / 2 + t / 2, H / 2)), ((W, t, H), (0, W / 2 - t / 2, H / 2)),
+                                     ((t, W - 2 * t, H), (-W / 2 + t / 2, 0, H / 2)), ((t, W - 2 * t, H), (W / 2 - t / 2, 0, H / 2)))):
+        K.box(f"wall{i}", size, loc, "GreenBright", bevel=0.004)
+    for sy in (-1, 1):
+        K.box("lipx", (W + 0.02, 0.04, 0.03), (0, sy * (W / 2 - 0.01), H - 0.015), "GreenBright", bevel=0.008)
+    for sx in (-1, 1):
+        K.box("lipy", (0.04, W + 0.02, 0.03), (sx * (W / 2 - 0.01), 0, H - 0.015), "GreenBright", bevel=0.008)
+    # khe thoáng (mảng tối trên mặt ngoài) + lỗ quai
+    for side in range(4):
+        for col in range(5):
+            for row in range(2):
+                u = -0.2 + col * 0.1
+                z = 0.08 + row * 0.11
+                if side < 2:
+                    y = (-1 if side == 0 else 1) * (W / 2 + 0.001)
+                    K.box("slot", (0.03, 0.004, 0.07), (u, y, z), "GreenDark", bevel=0)
+                else:
+                    x = (-1 if side == 2 else 1) * (W / 2 + 0.001)
+                    if row == 1 and 1 <= col <= 3:
+                        continue
+                    K.box("slot", (0.004, 0.03, 0.07), (x, u, z), "GreenDark", bevel=0)
+        if side >= 2:
+            x = (-1 if side == 2 else 1) * (W / 2 + 0.002)
+            K.box("handlehole", (0.004, 0.16, 0.045), (x, 0, H - 0.07), "GreenDark", bevel=0)
+    K.finalize("DeliveryCrate")
+
+
+def heat_sealer():
+    """Máy ép miệng túi để bàn. Dài ~0,36 m. Cần ép là object riêng 'Arm' (bản lề ở phía sau)."""
+    K.box("base", (0.36, 0.14, 0.08), (0, 0, 0.05), "Plastic", bevel=0.012)
+    K.box("foot", (0.37, 0.14, 0.015), (0, 0, 0.0075), "Red", bevel=0.004)
+    K.box("strip", (0.3, 0.025, 0.006), (0, -0.01, 0.092), "HotStrip", bevel=0)
+    K.box("hinge", (0.06, 0.05, 0.06), (0.15, 0.04, 0.11), "Red", bevel=0.008)
+    K.cyl("dial", 0.018, 0.02, (-0.12, -0.072, 0.04), "GreyDark", verts=10, rot=(90, 0, 0), bevel=0.003)
+    K.box("switch", (0.025, 0.01, 0.018), (0.12, -0.068, 0.04), "Red", bevel=0.002)
+    for i in range(5):
+        K.cyl(f"cord{i}", 0.006, 0.06, (0.19 + i * 0.03, 0.03 + i * 0.012, 0.03 - i * 0.004), "GreyDark", verts=6, rot=(0, 80, 20), bevel=0)
+    K.box("plug", (0.03, 0.02, 0.015), (0.35, 0.09, 0.012), "Plastic", bevel=0.003)
+    # cần ép: quay quanh bản lề (trục X) ở đầu phải phía sau
+    arm = K.box("Arm_bar", (0.33, 0.045, 0.03), (0.0, -0.005, 0.125), "Plastic", bevel=0.008)
+    h = K.box("Arm_handle", (0.07, 0.055, 0.04), (-0.17, -0.005, 0.13), "Red", bevel=0.012)
+    s = K.box("Arm_strip", (0.29, 0.025, 0.006), (0.0, -0.01, 0.108), "Red", bevel=0)
+    a = K.join([arm, h, s], "Arm")
+    K.set_origin(a, (0.15, 0.04, 0.12))
+    K.finalize("HeatSealer", moving=[a])
+
+
+def small_scoop():
+    scoop("s", 0.17, 0.055, 0.11)
+    K.finalize("Scoop")
+
+
+BUILDERS = {
+    "SesameBundle": sesame_bundle,
+    "ThreshTub": thresh_tub,
+    "WinnowStand": winnow_stand,
+    "WinnowTray": winnow_tray,
+    "RoastStove": roast_stove,
+    "Tool_Sickle": tool_sickle,
+    "Tool_DoubleFlail": tool_double_flail,
+    "Tool_PremiumTray": tool_premium_tray,
+    "Tool_MagicPaddle": tool_magic_paddle,
+    "Tool_GiantScoop": tool_giant_scoop,
+    "SeedBin": seed_bin,
+    "DeliveryCrate": delivery_crate,
+    "HeatSealer": heat_sealer,
+    "Scoop": small_scoop,
+}
+
+if __name__ == "__main__":
+    only = [s for s in os.environ.get("SEED_ONLY", "").split(",") if s]
+    K.build_all(BUILDERS, only=only or None, thumbs_dir=THUMBS)

@@ -153,16 +153,25 @@ namespace Seedlionaire.Economy
 
             bubbleTimer -= Time.deltaTime;
             if (bubbleGroup != null) bubbleGroup.alpha = Mathf.Clamp01(bubbleTimer * 3f);
-            if (head != null)
-            {
-                nod = Mathf.MoveTowards(nod, 0f, Time.deltaTime * 2f);
-                head.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 18f) * 15f * nod, Mathf.Sin(Time.time * 0.7f) * 10f, 0f);
-            }
+            nod = Mathf.MoveTowards(nod, 0f, Time.deltaTime * 2f);
             if (bubbleAnchor != null && Camera.main != null)
             {
                 Vector3 d = bubbleAnchor.position - Camera.main.transform.position; d.y = 0;
                 if (d.sqrMagnitude > 0.01f) bubbleAnchor.rotation = Quaternion.LookRotation(d);
             }
+        }
+
+        Quaternion headRest;
+        Animator anim;
+        bool headInit;
+
+        // Gật đầu cộng thêm lên tư thế đầu: chạy sau Animator để không bị động tác đứng yên ghi đè
+        void LateUpdate()
+        {
+            if (head == null) return;
+            if (!headInit) { headInit = true; headRest = head.localRotation; anim = GetComponentInChildren<Animator>(); }
+            Quaternion baseRot = anim != null && anim.isActiveAndEnabled ? head.localRotation : headRest;
+            head.localRotation = baseRot * Quaternion.Euler(Mathf.Sin(Time.time * 18f) * 15f * nod, Mathf.Sin(Time.time * 0.7f) * 10f, 0f);
         }
 
         static double Milestone(double packs)

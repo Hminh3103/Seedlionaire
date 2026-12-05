@@ -30,6 +30,8 @@ namespace Seedlionaire.EditorTools
             var prodConfig = BalanceImporter.Apply();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Materials();
+            ArtLibrary.SetupNatureMaterials();
+            GeneratedArt.SetupImports();
 
             CommonBuilder.BuildLight();
             RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
@@ -46,6 +48,7 @@ namespace Seedlionaire.EditorTools
             Box("Path_Work", world, new Vector3(0f, 0.005f, -5.3f), new Vector3(10.5f, 0.02f, 2.4f), dirt, false);
             Box("Path_Door", world, new Vector3(4f, 0.006f, -5f), new Vector3(1.8f, 0.02f, 4f), dirt, false);
             BuildFence(world);
+            BuildScenery(world);
 
             // ---- Nhà kho + dây chuyền tay sát tường nam (cạnh ruộng mè) ----
             // Từ tây sang đông: đập → sàng → rang → thùng mè → bàn đóng gói → thùng bán → cửa kho.
@@ -162,6 +165,9 @@ namespace Seedlionaire.EditorTools
             var barn = new GameObject("Barn").transform;
             barn.SetParent(world, false);
             const float h = 3.6f;
+            // Màu đỏ, mái tối cho hợp với bộ nhà nông trại Quaternius
+            var wood = Mat("BarnRed", new Color(0.74f, 0.29f, 0.23f));
+            var roof = Mat("BarnRoof", new Color(0.22f, 0.2f, 0.2f));
             Box("Floor", barn, new Vector3(0f, 0.01f, 1f), new Vector3(10f, 0.04f, 8f), Mat("BarnFloor", new Color(0.66f, 0.55f, 0.42f)), false);
             Box("Wall_N", barn, new Vector3(0f, h / 2f, 5f), new Vector3(10f, h, 0.2f), wood);
             Box("Wall_W", barn, new Vector3(-5f, h / 2f, 1f), new Vector3(0.2f, h, 8f), wood);
@@ -196,22 +202,46 @@ namespace Seedlionaire.EditorTools
             var fence = new GameObject("Fence").transform;
             fence.SetParent(world, false);
             const float r = 26f;
-            for (int side = 0; side < 4; side++)
-            for (float k = -r; k <= r; k += 2f)
+            if (ArtLibrary.Has("Quaternius_FarmBuildings/Fence.fbx"))
             {
-                Vector3 p = side switch
+                // Hàng rào gỗ Quaternius: mỗi đoạn dài ~5,9 m, xếp 9 đoạn mỗi cạnh
+                const int n = 9;
+                float seg = 2f * r / n;
+                float sx = seg / 5.89f;
+                for (int side = 0; side < 4; side++)
+                for (int i = 0; i < n; i++)
                 {
-                    0 => new Vector3(k, 0f, r),
-                    1 => new Vector3(k, 0f, -r),
-                    2 => new Vector3(r, 0f, k),
-                    _ => new Vector3(-r, 0f, k),
-                };
-                Box("Post", fence, p + Vector3.up * 0.5f, new Vector3(0.15f, 1f, 0.15f), darkWood, false);
+                    float k = -r + seg * (i + 0.5f);
+                    (Vector3 p, float yaw) = side switch
+                    {
+                        0 => (new Vector3(k, 0f, r), 0f),
+                        1 => (new Vector3(k, 0f, -r), 180f),
+                        2 => (new Vector3(r, 0f, k), 90f),
+                        _ => (new Vector3(-r, 0f, k), -90f),
+                    };
+                    var f = ArtLibrary.Place("Quaternius_FarmBuildings/" + (i % 3 == 1 ? "Fence2.fbx" : "Fence.fbx"), fence, p, yaw);
+                    f.transform.localScale = Vector3.Scale(f.transform.localScale, new Vector3(sx, 1f, 1f));
+                }
             }
-            Box("Rail_N", fence, new Vector3(0f, 0.7f, r), new Vector3(2 * r, 0.1f, 0.06f), wood, true);
-            Box("Rail_S", fence, new Vector3(0f, 0.7f, -r), new Vector3(2 * r, 0.1f, 0.06f), wood, true);
-            Box("Rail_E", fence, new Vector3(r, 0.7f, 0f), new Vector3(0.06f, 0.1f, 2 * r), wood, true);
-            Box("Rail_W", fence, new Vector3(-r, 0.7f, 0f), new Vector3(0.06f, 0.1f, 2 * r), wood, true);
+            else
+            {
+                for (int side = 0; side < 4; side++)
+                for (float k = -r; k <= r; k += 2f)
+                {
+                    Vector3 p = side switch
+                    {
+                        0 => new Vector3(k, 0f, r),
+                        1 => new Vector3(k, 0f, -r),
+                        2 => new Vector3(r, 0f, k),
+                        _ => new Vector3(-r, 0f, k),
+                    };
+                    Box("Post", fence, p + Vector3.up * 0.5f, new Vector3(0.15f, 1f, 0.15f), darkWood, false);
+                }
+                Box("Rail_N", fence, new Vector3(0f, 0.7f, r), new Vector3(2 * r, 0.1f, 0.06f), wood, false);
+                Box("Rail_S", fence, new Vector3(0f, 0.7f, -r), new Vector3(2 * r, 0.1f, 0.06f), wood, false);
+                Box("Rail_E", fence, new Vector3(r, 0.7f, 0f), new Vector3(0.06f, 0.1f, 2 * r), wood, false);
+                Box("Rail_W", fence, new Vector3(-r, 0.7f, 0f), new Vector3(0.06f, 0.1f, 2 * r), wood, false);
+            }
             // Tường vô hình để không đi ra khỏi nông trại
             foreach (var (pos, size) in new[] {
                          (new Vector3(0, 1.5f, r), new Vector3(2 * r, 3, 0.2f)), (new Vector3(0, 1.5f, -r), new Vector3(2 * r, 3, 0.2f)),
@@ -224,15 +254,111 @@ namespace Seedlionaire.EditorTools
             }
         }
 
+        // ================== Cảnh trang trí (model CC0) ==================
+
+        // Các vùng làm việc: không mọc cỏ, cây, đá ở đây (x/z min, x/z max)
+        static readonly Rect[] KeepClear =
+        {
+            Rect.MinMaxRect(-6.5f, -4.5f, 6.5f, 6.5f),     // nhà kho + dải đất trước tường nam
+            Rect.MinMaxRect(-7.5f, -17.5f, 7.5f, -6.5f),   // ruộng mè
+            Rect.MinMaxRect(-23f, -15f, -6f, 7.5f),        // bãi máy (máy mọc thêm về phía tây) + xe tải
+            Rect.MinMaxRect(1.5f, -8f, 10.5f, -3f),        // người thu mua, lối ra cửa kho
+            Rect.MinMaxRect(7f, -11f, 19.5f, -7f),           // chỗ máy gặt mọc thêm
+        };
+
+        static bool IsClear(float x, float z, float margin)
+        {
+            foreach (var r in KeepClear)
+                if (x > r.xMin - margin && x < r.xMax + margin && z > r.yMin - margin && z < r.yMax + margin) return false;
+            return true;
+        }
+
+        static void BuildScenery(Transform world)
+        {
+            if (!ArtLibrary.Has("Quaternius_NatureMegaKit/CommonTree_1.fbx")) return;
+            var root = new GameObject("Scenery").transform;
+            root.SetParent(world, false);
+            var state = Random.state;
+            Random.InitState(3103); // cố định để mỗi lần dựng lại cảnh giống nhau
+
+            // Nhà nông trại làm phông nền (không vào được, có va chạm)
+            const string F = "Quaternius_FarmBuildings/";
+            ArtLibrary.Place(F + "Silo_House.fbx", root, new Vector3(14f, 0f, 14f), -150f, 1f, true);
+            ArtLibrary.Place(F + "Windmill.fbx", root, new Vector3(18f, 0f, -16f), -60f, 1f, true);
+            ArtLibrary.Place(F + "WaterTower.fbx", root, new Vector3(-20f, 0f, 16f), 0f, 1f, true);
+            ArtLibrary.Place(F + "ChickenCoop.fbx", root, new Vector3(13f, 0f, 3f), -90f, 1f, true);
+            ArtLibrary.Place(F + "Well.fbx", root, new Vector3(9f, 0f, 9f), 20f, 1f, true);
+            ArtLibrary.Place(F + "OpenBarn.fbx", root, new Vector3(-2f, 0f, 16f), 180f, 1f, true);
+            // Ngoài hàng rào, xa xa
+            ArtLibrary.Place(F + "BigBarn.fbx", root, new Vector3(-36f, 0f, 30f), 140f, 1.2f);
+            ArtLibrary.Place(F + "TowerWindmill.fbx", root, new Vector3(38f, 0f, 34f), -130f, 1.2f);
+            ArtLibrary.Place(F + "Silo.fbx", root, new Vector3(40f, 0f, -30f), 0f, 1.2f);
+
+            // Vòng cây ngoài hàng rào
+            const string N = "Quaternius_NatureMegaKit/";
+            string[] trees = { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5", "Pine_1", "Pine_2", "Pine_3" };
+            for (int i = 0; i < 70; i++)
+            {
+                float a = i / 70f * Mathf.PI * 2f + Random.Range(-0.04f, 0.04f);
+                float d = Random.Range(29f, 44f);
+                var p = new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
+                ArtLibrary.Place(N + trees[Random.Range(0, trees.Length)] + ".fbx", root, p, Random.Range(0f, 360f), Random.Range(0.9f, 1.3f));
+            }
+
+            // Vài cây to trong nông trại cho có bóng mát
+            foreach (var p in new[] { new Vector3(20f, 0f, -4f), new Vector3(22f, 0f, 20f), new Vector3(-22f, 0f, -20f), new Vector3(8f, 0f, 21f), new Vector3(-12f, 0f, 21f), new Vector3(16f, 0f, -22f) })
+            {
+                var t = ArtLibrary.Place(N + trees[Random.Range(0, 5)] + ".fbx", root, p, Random.Range(0f, 360f), Random.Range(0.9f, 1.1f));
+                ArtLibrary.AddTrunkCollider(t, 0.35f, 3f);
+            }
+
+            // Bụi cây, đá dọc hàng rào bên trong
+            for (int i = 0; i < 28; i++)
+            {
+                int side = i % 4;
+                float k = Random.Range(-23f, 23f);
+                float e = Random.Range(23.2f, 24.6f);
+                var p = side switch { 0 => new Vector3(k, 0f, e), 1 => new Vector3(k, 0f, -e), 2 => new Vector3(e, 0f, k), _ => new Vector3(-e, 0f, k) };
+                if (!IsClear(p.x, p.z, 1.5f)) continue;
+                bool rock = Random.value < 0.25f;
+                var go = ArtLibrary.Place(N + (rock ? "Rock_Medium_" + Random.Range(1, 4) : (Random.value < 0.5f ? "Bush_Common" : "Bush_Common_Flowers")) + ".fbx",
+                    root, p, Random.Range(0f, 360f), rock ? Random.Range(0.4f, 0.7f) : Random.Range(0.8f, 1.2f), rock);
+            }
+
+            // Cỏ, hoa, cỏ ba lá rải khắp chỗ trống
+            string[] small = { "Grass_Common_Short", "Grass_Common_Short", "Grass_Wispy_Short", "Grass_Wispy_Short", "Grass_Common_Tall", "Grass_Wispy_Tall", "Clover_1", "Clover_2", "Plant_7", "Flower_3_Group", "Flower_4_Group", "Plant_1" };
+            int placed = 0;
+            for (int tries = 0; tries < 900 && placed < 260; tries++)
+            {
+                float x = Random.Range(-25f, 25f), z = Random.Range(-25f, 25f);
+                if (!IsClear(x, z, 0.4f)) continue;
+                string m = small[Random.Range(0, small.Length)];
+                float s = m.StartsWith("Flower") ? Random.Range(0.3f, 0.45f) : Random.Range(0.35f, 0.6f);
+                ArtLibrary.Place(N + m + ".fbx", root, new Vector3(x, 0f, z), Random.Range(0f, 360f), s);
+                placed++;
+            }
+
+            // Sỏi nhỏ dọc lối đi ra cửa kho
+            for (int i = 0; i < 14; i++)
+                ArtLibrary.Place(N + "Pebble_Round_" + Random.Range(1, 4) + ".fbx", root,
+                    new Vector3(Random.Range(2.8f, 5.2f), 0.01f, Random.Range(-7f, -3.4f)), Random.Range(0f, 360f), Random.Range(0.6f, 1f));
+
+            Random.state = state;
+        }
+
         // ================== Ruộng ==================
 
         static GameObject BuildBundlePrefab()
         {
             var b = new GameObject("SesameBundle");
-            var body = Cylinder("Stalks", b.transform, Vector3.zero, new Vector3(0.22f, 0.32f, 0.22f), stem);
-            Object.DestroyImmediate(body.GetComponent<Collider>());
-            Cylinder("Tie", b.transform, Vector3.zero, new Vector3(0.24f, 0.04f, 0.24f), Mat("Rope", new Color(0.8f, 0.65f, 0.4f)), false);
-            Box("Pods", b.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.26f, 0.12f, 0.26f), sesame, false);
+            // Model Blender (gốc ở giữa bó), không có thì dùng khối
+            if (GeneratedArt.Place("SesameBundle", b.transform, Vector3.zero, spinners: false) == null)
+            {
+                var body = Cylinder("Stalks", b.transform, Vector3.zero, new Vector3(0.22f, 0.32f, 0.22f), stem);
+                Object.DestroyImmediate(body.GetComponent<Collider>());
+                Cylinder("Tie", b.transform, Vector3.zero, new Vector3(0.24f, 0.04f, 0.24f), Mat("Rope", new Color(0.8f, 0.65f, 0.4f)), false);
+                Box("Pods", b.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.26f, 0.12f, 0.26f), sesame, false);
+            }
             var col = b.AddComponent<CapsuleCollider>();
             col.radius = 0.12f; col.height = 0.72f; col.direction = 1;
             MakeDynamic(b, 1.5f);
@@ -247,6 +373,8 @@ namespace Seedlionaire.EditorTools
         {
             var p = new GameObject("SesamePlant");
             var stalks = Empty("Stalks", p.transform, Vector3.zero).transform;
+            if (GeneratedArt.Place("SesamePlant", stalks, Vector3.zero, spinners: false) == null)
+            {
             for (int i = 0; i < 3; i++)
             {
                 float a = i * 120f * Mathf.Deg2Rad;
@@ -256,6 +384,7 @@ namespace Seedlionaire.EditorTools
                     Box("Pod", s.transform, new Vector3(0.9f, 0.1f + k * 0.3f, 0f), new Vector3(1.2f, 0.12f, 1.2f), sesame, false);
             }
             Box("Leaves", stalks, new Vector3(0f, 0.9f, 0f), new Vector3(0.45f, 0.08f, 0.45f), Mat("Leaf", new Color(0.35f, 0.6f, 0.22f)), false);
+            }
             var col = p.AddComponent<CapsuleCollider>();
             col.center = new Vector3(0f, 0.55f, 0f); col.radius = 0.25f; col.height = 1.1f;
             col.isTrigger = false;
@@ -271,6 +400,12 @@ namespace Seedlionaire.EditorTools
             var h = new GameObject("Harvester");
             h.transform.SetParent(parent, false);
             h.transform.localPosition = new Vector3(0f, 0f, -12f);
+            // Máy gặt mini (Blender), mặt trước hướng +Z theo đường chạy
+            if (GeneratedArt.Place("Harvest_L2", h.transform, Vector3.zero, yaw: 180f) != null)
+            {
+                h.SetActive(false);
+                return h;
+            }
             Box("Body", h.transform, new Vector3(0f, 0.6f, 0f), new Vector3(1.1f, 0.7f, 1.4f), green, false);
             Box("Cab", h.transform, new Vector3(0f, 1.2f, -0.2f), new Vector3(0.8f, 0.6f, 0.7f), Mat("Glass", new Color(0.7f, 0.85f, 0.95f), 0.8f), false);
             var reel = Cylinder("Reel", h.transform, new Vector3(0f, 0.5f, 0.85f), new Vector3(0.4f, 0.65f, 0.4f), yellow, false);
@@ -293,7 +428,9 @@ namespace Seedlionaire.EditorTools
         {
             var root = Empty("Thresher", parent, pos);
             var tub = OpenBox("Tub", root.transform, Vector3.zero, new Vector3(1.3f, 0.7f, 1.1f), 0.08f, wood);
-            Box("Straw", tub.transform, new Vector3(0f, 0.2f, 0f), new Vector3(1.1f, 0.25f, 0.9f), sesame, false);
+            var straw = Box("Straw", tub.transform, new Vector3(0f, 0.2f, 0f), new Vector3(1.1f, 0.25f, 0.9f), sesame, false);
+            if (GeneratedArt.Place("ThreshTub", root.transform, Vector3.zero, spinners: false) != null)
+                GeneratedArt.HideRenderers(tub); // giữ thành thùng để va chạm
             var hopper = Trigger("Hopper", root.transform, new Vector3(0f, 0.6f, 0f), new Vector3(1.15f, 0.8f, 0.95f));
             hopper.gameObject.AddComponent<BundleHopper>();
             var flail = Empty("Flail", root.transform, new Vector3(0f, 1.05f, 0f));
@@ -313,10 +450,18 @@ namespace Seedlionaire.EditorTools
         static GameObject BuildWinnower(Transform parent, Vector3 pos)
         {
             var root = Empty("Winnower", parent, pos);
-            Box("Stand", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(1f, 0.8f, 0.8f), darkWood);
+            var stand = Box("Stand", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(1f, 0.8f, 0.8f), darkWood);
             var basket = Empty("Basket", root.transform, new Vector3(0f, 0.85f, 0f));
-            Cylinder("Tray", basket.transform, Vector3.zero, new Vector3(1.1f, 0.03f, 1.1f), Mat("Bamboo", new Color(0.85f, 0.7f, 0.42f)), false);
-            Cylinder("Seeds", basket.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.7f, 0.02f, 0.7f), sesame, false);
+            if (GeneratedArt.Place("WinnowStand", root.transform, Vector3.zero, spinners: false) != null &&
+                GeneratedArt.Place("WinnowTray", basket.transform, new Vector3(0f, -0.02f, 0f), spinners: false) != null)
+            {
+                GeneratedArt.HideRenderers(stand);
+            }
+            else
+            {
+                Cylinder("Tray", basket.transform, Vector3.zero, new Vector3(1.1f, 0.03f, 1.1f), Mat("Bamboo", new Color(0.85f, 0.7f, 0.42f)), false);
+                Cylinder("Seeds", basket.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.7f, 0.02f, 0.7f), sesame, false);
+            }
             var ws = root.AddComponent<WorkStation>();
             SetInt(ws, "stage", (int)StageId.Winnow);
             SetInt(ws, "mode", (int)WorkStation.Mode.Hold);
@@ -331,10 +476,15 @@ namespace Seedlionaire.EditorTools
         static GameObject BuildRoaster(Transform parent, Vector3 pos)
         {
             var root = Empty("Roaster", parent, pos);
-            Box("Stove", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), Mat("Brick", new Color(0.7f, 0.38f, 0.28f)));
-            Box("Fire", root.transform, new Vector3(0f, 0.25f, -0.46f), new Vector3(0.4f, 0.25f, 0.02f), Mat("Fire", new Color(1f, 0.55f, 0.15f)), false);
-            Cylinder("Wok", root.transform, new Vector3(0f, 0.85f, 0f), new Vector3(0.8f, 0.06f, 0.8f), Mat("Iron", new Color(0.25f, 0.25f, 0.27f), 0.5f), false);
-            Cylinder("Seeds", root.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.6f, 0.02f, 0.6f), Mat("Roasted", new Color(0.8f, 0.6f, 0.35f)), false);
+            var stove = Box("Stove", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), Mat("Brick", new Color(0.7f, 0.38f, 0.28f)));
+            if (GeneratedArt.Place("RoastStove", root.transform, Vector3.zero, scale: 0.9f, spinners: false) != null)
+                GeneratedArt.HideRenderers(stove);
+            else
+            {
+                Box("Fire", root.transform, new Vector3(0f, 0.25f, -0.46f), new Vector3(0.4f, 0.25f, 0.02f), Mat("Fire", new Color(1f, 0.55f, 0.15f)), false);
+                Cylinder("Wok", root.transform, new Vector3(0f, 0.85f, 0f), new Vector3(0.8f, 0.06f, 0.8f), Mat("Iron", new Color(0.25f, 0.25f, 0.27f), 0.5f), false);
+                Cylinder("Seeds", root.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.6f, 0.02f, 0.6f), Mat("Roasted", new Color(0.8f, 0.6f, 0.35f)), false);
+            }
             var paddle = Empty("Paddle", root.transform, new Vector3(0f, 1.05f, 0f));
             var stick = Cylinder("Stick", paddle.transform, new Vector3(0.1f, 0.1f, 0f), new Vector3(0.05f, 0.35f, 0.05f), darkWood, false);
             stick.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
@@ -394,7 +544,7 @@ namespace Seedlionaire.EditorTools
             arr.arraySize = 3;
             for (int i = 0; i < 3; i++)
             {
-                var m = BuildMachine(root.transform, machinePos, i + 2, accent, scale);
+                var m = BuildMachine(root.transform, stage, machinePos, i + 2, accent, scale);
                 arr.GetArrayElementAtIndex(i).objectReferenceValue = m;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -405,6 +555,11 @@ namespace Seedlionaire.EditorTools
         {
             var t = Empty("Tool_" + kind, parent, pos);
             Box("Crate", t.transform, new Vector3(0f, 0.2f, 0f), new Vector3(0.5f, 0.4f, 0.5f), wood);
+            string model = kind switch { "sickle" => "Tool_Sickle", "flail" => "Tool_DoubleFlail", "sieve" => "Tool_PremiumTray", _ => "Tool_MagicPaddle" };
+            var placed = kind == "sieve"
+                ? GeneratedArt.Place(model, t.transform, new Vector3(0f, 0.4f, 0f), scale: 0.6f, spinners: false)
+                : GeneratedArt.Place(model, t.transform, new Vector3(0f, 0.4f, 0f), yaw: 20f, scale: 0.9f, spinners: false);
+            if (placed != null) kind = "model";
             switch (kind)
             {
                 case "sickle":
@@ -418,6 +573,8 @@ namespace Seedlionaire.EditorTools
                 case "sieve":
                     Cylinder("Sieve", t.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.6f, 0.05f, 0.6f), metal, false);
                     break;
+                case "model":
+                    break;
                 default:
                     Cylinder("Paddle", t.transform, new Vector3(0f, 0.65f, 0f), new Vector3(0.05f, 0.3f, 0.05f), darkWood, false);
                     Box("Blade", t.transform, new Vector3(0f, 0.95f, 0f), new Vector3(0.15f, 0.12f, 0.02f), wood, false);
@@ -430,11 +587,18 @@ namespace Seedlionaire.EditorTools
         }
 
         /// <summary>Máy khối xám: cấp 2 nhỏ, cấp 3 to có ống khói, cấp 4 khổng lồ phi lý.</summary>
-        static GameObject BuildMachine(Transform parent, Vector3 pos, int level, Material accent, float scale)
+        static GameObject BuildMachine(Transform parent, StageId stage, Vector3 pos, int level, Material accent, float scale)
         {
             var m = Empty($"Machine_L{level}", parent, pos);
             m.transform.localScale = Vector3.one * scale;
             var t = m.transform;
+            // Model Blender theo công đoạn + cấp; giữ bề ngang như khối cũ để các bản sao không chồng nhau
+            float width = level == 2 ? 1.2f : level == 3 ? 1.7f : 2.3f;
+            if (GeneratedArt.Place($"{stage}_L{level}", t, Vector3.zero, fitWidth: width, collider: true) != null)
+            {
+                m.SetActive(false);
+                return m;
+            }
             switch (level)
             {
                 case 2:
@@ -519,6 +683,9 @@ namespace Seedlionaire.EditorTools
         {
             var t = Empty("Truck", parent, pos);
             t.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            // Xe tải Kenney (CC0) nếu có, không thì dựng bằng khối
+            var model = ArtLibrary.Place("Kenney_CarKit/delivery.fbx", t.transform, Vector3.zero, 0f, 1.35f, true);
+            if (model != null) return;
             Box("Bed", t.transform, new Vector3(0f, 0.9f, -0.6f), new Vector3(1.8f, 0.9f, 2.6f), blue);
             Box("Cab", t.transform, new Vector3(0f, 1.1f, 1.3f), new Vector3(1.8f, 1.4f, 1.2f), white);
             Box("Window", t.transform, new Vector3(0f, 1.4f, 1.91f), new Vector3(1.5f, 0.5f, 0.02f), Mat("Glass", new Color(0.7f, 0.85f, 0.95f), 0.8f), false);
@@ -536,6 +703,18 @@ namespace Seedlionaire.EditorTools
         {
             var b = Empty("Buyer_ChuTu", parent, pos);
             b.transform.localRotation = Quaternion.Euler(0f, -110f, 0f);
+            // Nhân vật Kenney (CC0) mặc da chú Tư, đội nón lá, có động tác đứng yên
+            var kenney = GeneratedArt.PlaceChuTu(b.transform);
+            if (kenney.HasValue)
+            {
+                var col = b.AddComponent<CapsuleCollider>();
+                col.center = new Vector3(0f, 0.85f, 0f); col.radius = 0.3f; col.height = 1.7f;
+                var anchorK = Empty("BubbleAnchor", b.transform, new Vector3(0f, 2.25f, 0f));
+                var buyerK = b.AddComponent<Buyer>();
+                SetField(buyerK, "head", kenney.Value.head);
+                SetField(buyerK, "bubbleAnchor", anchorK.transform);
+                return b;
+            }
             var body = Cylinder("Body", b.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.55f, 0.45f), Mat("Shirt", new Color(0.3f, 0.6f, 0.75f)));
             Box("Pants", b.transform, new Vector3(0f, 0.25f, 0f), new Vector3(0.45f, 0.5f, 0.35f), Mat("Pants", new Color(0.25f, 0.25f, 0.3f)), false);
             var head = Empty("Head", b.transform, new Vector3(0f, 1.45f, 0f));

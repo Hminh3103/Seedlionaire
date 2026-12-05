@@ -72,7 +72,7 @@ namespace Seedlionaire.Economy
         {
             float diff = Mathf.Abs(grams - config.targetGrams);
             float accuracy = Mathf.Clamp01(1f - diff / (config.gramsTolerance * 2f)); // lệch tolerance = 50%
-            double price = config.basePackPrice * accuracy * PriceMultiplier;
+            double price = config.basePackPrice * accuracy * PriceMultiplier * config.testPriceMultiplier;
             if (labeled) price *= config.labelBonus;
 
             if (diff < 3f && labeled) { grade = PackGrade.Perfect; price *= config.perfectBonus; }
@@ -85,7 +85,7 @@ namespace Seedlionaire.Economy
         /// <summary>Hệ số giá chung (tăng theo nâng cấp "thương hiệu", mặc định 1).</summary>
         public double PriceMultiplier { get; set; } = 1d;
 
-        public double AutoPackPrice => config.basePackPrice * PriceMultiplier;
+        public double AutoPackPrice => config.basePackPrice * PriceMultiplier * config.testPriceMultiplier;
 
         // ---- Lưu / tải ----
         public void Load(double money, double sold, double hand, double spilled, double lifetime)

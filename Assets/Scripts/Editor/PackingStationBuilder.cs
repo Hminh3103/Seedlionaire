@@ -53,6 +53,8 @@ namespace Seedlionaire.EditorTools
             Object.DestroyImmediate(binStand.GetComponent<Collider>());
             binStand.AddComponent<BoxCollider>();
             var bin = OpenBox("SeedBin", t, new Vector3(-1.38f, 0.55f, 0.4f), new Vector3(0.5f, 0.3f, 0.45f), 0.03f, binMat);
+            if (GeneratedArt.Place("SeedBin", t, new Vector3(-1.38f, 0.55f, 0.4f), spinners: false) != null)
+                foreach (Transform w in bin.transform) if (w.name.StartsWith("Side_") || w.name == "Bottom") GeneratedArt.HideRenderers(w.gameObject);
             var source = bin.AddComponent<SeedSource>();
             source.infinite = infiniteSeeds;
             source.innerSize = new Vector3(0.44f, 0.27f, 0.39f);
@@ -99,6 +101,8 @@ namespace Seedlionaire.EditorTools
             // ---- Thùng giao hàng (bên phải bàn) ----
             var crateStand = Box("CrateStand", t, new Vector3(1.38f, 0.275f, 0.4f), new Vector3(0.5f, 0.55f, 0.5f), tableMat);
             var crate = OpenBox("DeliveryCrate", t, new Vector3(1.38f, 0.55f, 0.4f), new Vector3(0.56f, 0.32f, 0.56f), 0.03f, greenMat);
+            if (GeneratedArt.Place("DeliveryCrate", t, new Vector3(1.38f, 0.55f, 0.4f), spinners: false) != null)
+                foreach (Transform w in crate.transform) if (w.name.StartsWith("Side_") || w.name == "Bottom") GeneratedArt.HideRenderers(w.gameObject);
             var chute = Trigger("SellZone", crate.transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.48f, 0.26f, 0.48f));
             chute.gameObject.AddComponent<DeliveryChute>();
             Box("Sign", crate.transform, new Vector3(0f, 0.55f, 0.27f), new Vector3(0.5f, 0.2f, 0.02f), greenMat, false);
