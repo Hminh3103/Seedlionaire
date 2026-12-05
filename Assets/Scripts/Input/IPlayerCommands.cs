@@ -15,13 +15,31 @@ namespace Seedlionaire.Input
         /// <summary>Lượng xoay góc nhìn trong frame này (đã nhân độ nhạy).</summary>
         Vector2 Look { get; }
 
-        /// <summary>Đang giữ nút "nhặt".</summary>
-        bool GrabHeld { get; }
+        /// <summary>Đang giữ nút chính (nhặt vật / bấm vào máy).</summary>
+        bool PrimaryHeld { get; }
+
+        /// <summary>Vừa bấm nút chính trong frame này.</summary>
+        bool PrimaryPressed { get; }
+
+        /// <summary>Đang giữ nút "dùng" (bấm máy, cắt cây...).</summary>
+        bool UseHeld { get; }
+
+        /// <summary>Vừa bấm nút "dùng" trong frame này.</summary>
+        bool UsePressed { get; }
+
+        /// <summary>Đang giữ nút "nghiêng" vật trên tay (để đổ).</summary>
+        bool TiltHeld { get; }
 
         /// <summary>Vừa bấm "ném" trong frame này.</summary>
         bool ThrowPressed { get; }
 
         /// <summary>Đẩy vật đang cầm ra xa (+) hoặc kéo lại gần (-) trong frame này.</summary>
         float HoldDistanceDelta { get; }
+
+        /// <summary>Vừa bấm mở/đóng bảng nâng cấp.</summary>
+        bool MenuPressed { get; }
+
+        /// <summary>Vừa bấm tạm dừng / quay lại.</summary>
+        bool PausePressed { get; }
     }
 }

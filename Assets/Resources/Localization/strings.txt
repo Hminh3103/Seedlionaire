@@ -1,0 +1,45 @@
+# Bảng chữ của game. Mỗi dòng: khóa | tiếng Việt | tiếng Anh
+# Dòng bắt đầu bằng # là ghi chú. Viết \n để xuống dòng. {0}, {1} là chỗ điền số.
+
+# ---- Số và tiền ----
+num_million | triệu | million
+num_billion | tỷ | billion
+num_trillion | nghìn tỷ | trillion
+num_quadrillion | triệu tỷ | quadrillion
+money_format | {0}đ | {0}đ
+grams_format | {0}g | {0}g
+time_hm | {0} giờ {1} phút | {0}h {1}m
+time_ms | {0} phút {1} giây | {0}m {1}s
+time_s | {0} giây | {0}s
+
+# ---- HUD ----
+hud_packages | {0} gói | {0} packs
+hud_goal | Mục tiêu: {0} gói · {1}% | Goal: {0} packs · {1}%
+hud_rate | Tự động: {0} gói/giây | Auto: {0} packs/s
+
+# ---- Gợi ý thao tác ----
+prompt_grab | [Chuột trái] Cầm lên | [Left click] Pick up
+prompt_grab_bag | [Chuột trái] Cầm túi | [Left click] Pick up bag
+prompt_grab_scoop | [Chuột trái] Cầm muỗng | [Left click] Pick up scoop
+prompt_grab_label | [Chuột trái] Cầm nhãn | [Left click] Pick up label
+prompt_grab_bundle | [Chuột trái] Vác bó mè | [Left click] Carry sesame bundle
+prompt_sealer | [E] Ép miệng túi | [E] Seal the bag
+prompt_take_bag | [E] Lấy túi mới | [E] Take a new bag
+prompt_take_label | [E] Lấy nhãn | [E] Take a label
+hint_holding | [Chuột phải] Nghiêng   [Cuộn] Xa/gần   [F] Ném | [Right click] Tilt   [Scroll] Near/far   [F] Throw
+hint_pour | Giữ [Chuột phải] để nghiêng mà đổ | Hold [Right click] to tilt and pour
+readout_grams | {0}g | {0}g
+readout_bag | Túi: {0}g / {1}g | Bag: {0}g / {1}g
+readout_sealed | ✔ đã ép | ✔ sealed
+readout_labeled | ✔ có nhãn | ✔ labeled
+
+# ---- Máy ép, giao hàng ----
+seal_no_bag | Chưa có túi trong máy! | No bag in the sealer!
+seal_already | Túi này ép rồi mà... | This one's already sealed...
+seal_too_empty | Túi gần như trống! | The bag is basically empty!
+seal_ok | Ép kín! | Sealed!
+deliver_not_sealed | Chưa ép miệng túi! | Seal it first!
+grade_perfect | HOÀN HẢO! | PERFECT!
+grade_good | Đẹp! | Nice!
+grade_under | Hơi thiếu... | A bit light...
+grade_over | Hơi dư... | A bit heavy...

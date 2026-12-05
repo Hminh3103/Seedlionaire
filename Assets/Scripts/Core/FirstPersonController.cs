@@ -15,6 +15,7 @@ namespace Seedlionaire.Core
         [SerializeField] float walkSpeed = 3f;
         [SerializeField] float gravity = -20f;
         [SerializeField, Range(10f, 89f)] float maxPitch = 85f;
+        [SerializeField, Tooltip("Góc cúi nhìn lúc bắt đầu (độ).")] float startPitch = 20f;
 
         CharacterController body;
         IPlayerCommands commands;
@@ -26,6 +27,7 @@ namespace Seedlionaire.Core
             body = GetComponent<CharacterController>();
             commands = GetComponent<IPlayerCommands>();
             if (cameraPivot == null) cameraPivot = GetComponentInChildren<Camera>().transform;
+            pitch = startPitch;
         }
 
         void Update()
