@@ -55,6 +55,7 @@ MonoBehaviour:
   innerBottom: 0.008
   rimHeight: 0.22
   mouthHalfSize: {x: 0.072, y: 0.031999998}
+  pourAssist: 0
   canScoop: 0
   scoopRate: 150
   fillVisual: {fileID: 3876891232840062066}

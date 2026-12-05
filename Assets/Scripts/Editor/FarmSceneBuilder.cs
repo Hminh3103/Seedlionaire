@@ -42,18 +42,23 @@ namespace Seedlionaire.EditorTools
             var world = new GameObject("World").transform;
             Box("Ground", world, new Vector3(0f, -0.05f, 0f), new Vector3(90f, 0.1f, 90f), grass);
             Box("FarGround", world, new Vector3(0f, -0.12f, 0f), new Vector3(1200f, 0.1f, 1200f), Mat("FarGrass", new Color(0.5f, 0.72f, 0.38f)), false);
-            Box("Path_Yard", world, new Vector3(9f, 0.005f, 1f), new Vector3(12f, 0.02f, 3f), dirt, false);
-            Box("Path_Field", world, new Vector3(0f, 0.005f, -5f), new Vector3(2.5f, 0.02f, 4f), dirt, false);
+            // Dải đất làm việc dọc tường nam nhà kho, giữa nhà kho và ruộng
+            Box("Path_Work", world, new Vector3(0f, 0.005f, -5.3f), new Vector3(10.5f, 0.02f, 2.4f), dirt, false);
+            Box("Path_Door", world, new Vector3(4f, 0.006f, -5f), new Vector3(1.8f, 0.02f, 4f), dirt, false);
             BuildFence(world);
 
-            // ---- Nhà kho đóng gói ----
+            // ---- Nhà kho + dây chuyền tay sát tường nam (cạnh ruộng mè) ----
+            // Từ tây sang đông: đập → sàng → rang → thùng mè → bàn đóng gói → thùng bán → cửa kho.
             var barn = BuildBarn(world);
-            var packing = PackingStationBuilder.Build(barn, new Vector3(0f, 0f, 1.2f), Quaternion.identity, infiniteSeeds: false);
+            var workLine = new GameObject("WorkLine").transform;
+            workLine.SetParent(world, false);
+            var packing = PackingStationBuilder.Build(workLine, new Vector3(1.38f, 0f, -4.05f), Quaternion.identity, infiniteSeeds: false);
             var scoop = packing.root.transform.Find("Scoop");
             if (scoop != null) scoop.gameObject.AddComponent<ScoopUpgrade>();
-            var board = Box("UpgradeBoard", barn, new Vector3(-4.85f, 1.6f, 0.5f), new Vector3(0.1f, 1.2f, 1.8f), darkWood);
+            // Bảng nâng cấp treo trên tường, ngay sau bàn đóng gói
+            var board = Box("UpgradeBoard", workLine, new Vector3(1.38f, 1.85f, -3.17f), new Vector3(1.6f, 0.9f, 0.08f), darkWood);
             board.AddComponent<UpgradeBoard>();
-            Box("Paper", board.transform, new Vector3(0.6f, 0.05f, 0f), new Vector3(0.2f, 0.8f, 0.8f), white, false);
+            Box("Paper", board.transform, new Vector3(0f, 0.03f, -0.6f), new Vector3(0.8f, 0.8f, 0.2f), white, false);
 
             // ---- Ruộng mè ----
             var bundlePrefab = BuildBundlePrefab();
@@ -74,44 +79,47 @@ namespace Seedlionaire.EditorTools
             SetField(ahv, "harvester", harvester.transform);
             SetVector3(ahv, "fieldMin", new Vector3(-6f, 0f, -16f));
             SetVector3(ahv, "fieldMax", new Vector3(6f, 0f, -8f));
-            var harvestVis = BuildStageVisuals(world, StageId.Harvest, harvestSpot, new Vector3(1.8f, 0f, 0f), green, toolPos: new Vector3(1.5f, 0f, -6.5f), toolKind: "sickle");
-            Sign(world, StageId.Harvest, new Vector3(0f, 2.4f, -6.8f), false);
+            var harvestVis = BuildStageVisuals(world, StageId.Harvest, harvestSpot, new Vector3(1.8f, 0f, 0f), green, toolPos: new Vector3(2.5f, 0f, -6.9f), toolKind: "sickle");
+            Sign(world, StageId.Harvest, new Vector3(5.6f, 2.4f, -7.6f), false);
 
-            // ---- Sân sơ chế ----
-            var yard = new GameObject("Yard").transform;
+            // ---- Trạm sơ chế tay: lưng tựa tường nam, mặt nhìn ra ruộng ----
+            var thresher = BuildThresher(workLine, new Vector3(-4.2f, 0f, -3.85f));
+            var winnower = BuildWinnower(workLine, new Vector3(-2.6f, 0f, -3.75f));
+            var roaster = BuildRoaster(workLine, new Vector3(-1.1f, 0f, -3.7f));
+            // Bảng tên so le cao thấp để không đè lên nhau (các trạm đứng sát nhau)
+            Sign(workLine, StageId.Thresh, new Vector3(-4.2f, 2.0f, -3.5f), true);
+            Sign(workLine, StageId.Winnow, new Vector3(-2.6f, 2.7f, -3.5f), true);
+            Sign(workLine, StageId.Roast, new Vector3(-1.1f, 2.0f, -3.5f), true);
+            Sign(workLine, StageId.Pack, new Vector3(1.38f, 2.75f, -3.5f), true);
+
+            // ---- Bãi máy (phía tây): máy tự động mọc ra ở đây khi nâng cấp ----
+            var yard = new GameObject("MachineYard").transform;
             yard.SetParent(world, false);
-            Box("YardFloor", yard, new Vector3(12f, 0.01f, 3f), new Vector3(11f, 0.04f, 8f), Mat("Concrete", new Color(0.78f, 0.75f, 0.7f)), false);
-            var thresher = BuildThresher(yard, new Vector3(8.5f, 0f, 1.5f));
-            var winnower = BuildWinnower(yard, new Vector3(12f, 0f, 1.5f));
-            var roaster = BuildRoaster(yard, new Vector3(15.5f, 0f, 1.5f));
-            BuildStageVisuals(yard, StageId.Thresh, new Vector3(8.5f, 0f, 4.5f), new Vector3(0f, 0f, 2f), blue, toolPos: new Vector3(7.3f, 0f, 1f), toolKind: "flail");
-            BuildStageVisuals(yard, StageId.Winnow, new Vector3(12f, 0f, 4.5f), new Vector3(0f, 0f, 2f), yellow, toolPos: new Vector3(10.9f, 0f, 1f), toolKind: "sieve");
-            BuildStageVisuals(yard, StageId.Roast, new Vector3(15.5f, 0f, 4.5f), new Vector3(0f, 0f, 2f), red, toolPos: new Vector3(14.4f, 0f, 1f), toolKind: "paddle");
-            Sign(yard, StageId.Thresh, new Vector3(8.5f, 2.3f, 0.6f), true);
-            Sign(yard, StageId.Winnow, new Vector3(12f, 2.3f, 0.6f), true);
-            Sign(yard, StageId.Roast, new Vector3(15.5f, 2.3f, 0.6f), true);
-
-            // ---- Đóng gói tự động (sau bàn) ----
-            var packSpot = packing.autoPackerSpot.position + new Vector3(-1.2f, 0f, 0.3f);
-            var packVis = BuildStageVisuals(barn, StageId.Pack, packSpot, new Vector3(-1.3f, 0f, 0f), purple, toolPos: Vector3.zero, toolKind: null, scale: 0.7f);
+            Box("YardFloor", yard, new Vector3(-12f, 0.01f, -4f), new Vector3(10f, 0.04f, 20f), Mat("Concrete", new Color(0.78f, 0.75f, 0.7f)), false);
+            var machineCopy = new Vector3(-2.6f, 0f, 0f);
+            BuildStageVisuals(yard, StageId.Thresh, new Vector3(-8.5f, 0f, -3.5f), machineCopy, blue, toolPos: new Vector3(-3.6f, 0f, -5.0f), toolKind: "flail");
+            BuildStageVisuals(yard, StageId.Winnow, new Vector3(-8.5f, 0f, -7.5f), machineCopy, yellow, toolPos: new Vector3(-2.05f, 0f, -5.0f), toolKind: "sieve");
+            BuildStageVisuals(yard, StageId.Roast, new Vector3(-8.5f, 0f, -11.5f), machineCopy, red, toolPos: new Vector3(-0.55f, 0f, -5.0f), toolKind: "paddle");
+            var packSpot = new Vector3(-8.5f, 0f, 1.5f);
+            var packVis = BuildStageVisuals(yard, StageId.Pack, packSpot, new Vector3(-1.6f, 0f, 0f), purple, toolPos: Vector3.zero, toolKind: null, scale: 0.7f);
             SetInt(packVis.GetComponent<StageVisuals>(), "maxCopies", 3);
-            Sign(barn, StageId.Pack, new Vector3(0f, 2.6f, 2.6f), true);
 
             // ---- Băng chuyền giữa các công đoạn ----
             var flowItem = BuildFlowItemPrefab();
-            Flow(world, StageId.Harvest, new Vector3(4f, 0.3f, -8f), new Vector3(8.5f, 0.9f, 1.2f), flowItem, 1.5f);
-            Flow(world, StageId.Thresh, new Vector3(9.3f, 0.8f, 1.5f), new Vector3(11.4f, 0.9f, 1.5f), flowItem, 0.6f);
-            Flow(world, StageId.Winnow, new Vector3(12.8f, 0.9f, 1.5f), new Vector3(15f, 1.0f, 1.5f), flowItem, 0.6f);
-            Flow(world, StageId.Roast, new Vector3(15.5f, 1.2f, 1.0f), packing.seedSource.transform.position + Vector3.up * 0.5f, flowItem, 2.5f);
+            Flow(world, StageId.Harvest, new Vector3(-4.2f, 0.3f, -7.6f), new Vector3(-4.2f, 0.9f, -3.85f), flowItem, 1.0f);
+            Flow(world, StageId.Thresh, new Vector3(-3.6f, 0.8f, -3.85f), new Vector3(-2.9f, 0.9f, -3.75f), flowItem, 0.5f);
+            Flow(world, StageId.Winnow, new Vector3(-2.3f, 0.9f, -3.75f), new Vector3(-1.4f, 1.0f, -3.7f), flowItem, 0.5f);
+            Flow(world, StageId.Roast, new Vector3(-1.1f, 1.2f, -3.9f), packing.seedSource.transform.position + Vector3.up * 0.5f, flowItem, 0.8f);
             var packFlowItem = BuildPackItemPrefab();
-            Flow(world, StageId.Pack, packSpot + Vector3.up * 0.8f, new Vector3(6.5f, 0.5f, -2.5f), packFlowItem, 0.8f);
-            BuildTruck(world, new Vector3(8f, 0f, -3.5f));
+            var truckPos = new Vector3(-9f, 0f, 5f);
+            Flow(world, StageId.Pack, packSpot + Vector3.up * 0.8f, truckPos + new Vector3(0f, 1.3f, 0f), packFlowItem, 0.8f);
+            BuildTruck(world, truckPos);
 
-            // ---- Người thu mua ----
-            var buyer = BuildBuyer(barn, new Vector3(2.2f, 0f, 2.5f));
+            // ---- Người thu mua: đứng ngoài góc nhà kho, cạnh cửa ----
+            var buyer = BuildBuyer(workLine, new Vector3(5.5f, 0f, -4.6f));
 
-            // ---- Người chơi + hệ thống ----
-            CommonBuilder.BuildPlayer(new Vector3(0f, 0f, 0.5f), 0f);
+            // ---- Người chơi + hệ thống: đứng trước bàn đóng gói, nhìn vào tường ----
+            CommonBuilder.BuildPlayer(new Vector3(0.8f, 0f, -5.4f), 0f);
             var systems = CommonBuilder.BuildSystems();
             var ups = systems.AddComponent<UpgradeState>();
             SetField(ups, "config", AssetDatabase.LoadAssetAtPath<ProductionConfig>(BalanceImporter.ConfigPath));
@@ -161,10 +169,10 @@ namespace Seedlionaire.EditorTools
             Box("Wall_E1", barn, new Vector3(5f, h / 2f, 3.75f), new Vector3(0.2f, h, 2.5f), wood);
             Box("Wall_E2", barn, new Vector3(5f, h / 2f, -2.25f), new Vector3(0.2f, h, 1.5f), wood);
             Box("Wall_E_Top", barn, new Vector3(5f, h - 0.5f, 0.75f), new Vector3(0.2f, 1f, 3.5f), wood);
-            // Tường nam có cửa ra ruộng (x -1.5..1.5)
-            Box("Wall_S1", barn, new Vector3(-3.25f, h / 2f, -3f), new Vector3(3.5f, h, 0.2f), wood);
-            Box("Wall_S2", barn, new Vector3(3.25f, h / 2f, -3f), new Vector3(3.5f, h, 0.2f), wood);
-            Box("Wall_S_Top", barn, new Vector3(0f, h - 0.5f, -3f), new Vector3(3f, 1f, 0.2f), wood);
+            // Tường nam (dây chuyền tay tựa vào đây), cửa ra ruộng dời sang góc đông (x 3.2..4.8)
+            Box("Wall_S1", barn, new Vector3(-0.9f, h / 2f, -3f), new Vector3(8.2f, h, 0.2f), wood);
+            Box("Wall_S2", barn, new Vector3(4.95f, h / 2f, -3f), new Vector3(0.3f, h, 0.2f), wood);
+            Box("Wall_S_Top", barn, new Vector3(4f, h - 0.5f, -3f), new Vector3(1.6f, 1f, 0.2f), wood);
             var roofL = Box("Roof_L", barn, new Vector3(-2.6f, h + 1.1f, 1f), new Vector3(6f, 0.15f, 8.6f), roof);
             roofL.transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
             var roofR = Box("Roof_R", barn, new Vector3(2.6f, h + 1.1f, 1f), new Vector3(6f, 0.15f, 8.6f), roof);

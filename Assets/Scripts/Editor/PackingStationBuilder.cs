@@ -48,8 +48,11 @@ namespace Seedlionaire.EditorTools
             foreach (var z in new[] { -0.33f, 0.33f })
                 Box("Leg", table, new Vector3(x, (top - 0.05f) / 2f, z), new Vector3(0.07f, top - 0.05f, 0.07f), tableMat);
 
-            // ---- Thùng mè ----
-            var bin = OpenBox("SeedBin", t, new Vector3(-0.68f, top, 0.42f), new Vector3(0.5f, 0.3f, 0.45f), 0.03f, binMat);
+            // ---- Thùng mè (đặt dưới đất trên bục thấp, bên trái bàn, giống thùng giao hàng) ----
+            var binStand = Box("BinStand", t, new Vector3(-1.38f, 0.275f, 0.4f), new Vector3(0.5f, 0.55f, 0.5f), tableMat);
+            Object.DestroyImmediate(binStand.GetComponent<Collider>());
+            binStand.AddComponent<BoxCollider>();
+            var bin = OpenBox("SeedBin", t, new Vector3(-1.38f, 0.55f, 0.4f), new Vector3(0.5f, 0.3f, 0.45f), 0.03f, binMat);
             var source = bin.AddComponent<SeedSource>();
             source.infinite = infiniteSeeds;
             source.innerSize = new Vector3(0.44f, 0.27f, 0.39f);
@@ -59,6 +62,8 @@ namespace Seedlionaire.EditorTools
             source.surfaceVisual = surface.transform;
             var binCatch = Trigger("Catcher", bin.transform, new Vector3(0f, 0.16f, 0f), new Vector3(0.44f, 0.26f, 0.39f));
             binCatch.gameObject.AddComponent<SeedCatcher>().SetReceiver(source);
+            // Bảng nhỏ nổi trên thùng: còn bao nhiêu mè
+            Empty("BinLabel", bin.transform, new Vector3(0f, 0.75f, 0f)).AddComponent<Seedlionaire.UI.SeedBinLabel>();
 
             // ---- Muỗng ----
             var scoop = BuildScoop(t, new Vector3(-0.3f, top + 0.005f, 0.25f), metalMat, sesameMat);

@@ -138,6 +138,9 @@ bundle_added | +{0}g mè bó | +{0}g sesame
 prompt_board | [E] Bảng nâng cấp | [E] Upgrade board
 sign_waiting | Đang chờ: {0}g | Waiting: {0}g
 sign_auto | Máy: {0}g/giây (×{1}) | Machines: {0}g/s (×{1})
+bin_label | Còn {0}g mè\n≈ {1} gói | {0}g sesame left\n≈ {1} packs
+bin_label_empty | Hết mè rồi! | Out of sesame!
+bin_label_infinite | Mè vô hạn | Endless sesame
 
 # ---- Bảng nâng cấp ----
 upgrades_title | Nâng cấp | Upgrades
