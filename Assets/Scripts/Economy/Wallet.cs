@@ -48,6 +48,15 @@ namespace Seedlionaire.Economy
             if (!wasReached && GoalReached) GoalJustReached?.Invoke();
         }
 
+        /// <summary>Tiền thưởng (đơn hàng...), không tính là bán gói.</summary>
+        public void AddBonus(double amount)
+        {
+            if (amount <= 0) return;
+            Money += amount;
+            LifetimeMoney += amount;
+            Changed?.Invoke();
+        }
+
         public bool TrySpend(double amount)
         {
             if (amount > Money) return false;

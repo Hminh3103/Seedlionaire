@@ -13,6 +13,7 @@ namespace Seedlionaire.Core
 
         /// <summary>
         /// Giữ bao lâu (giây) thì mới tính là dùng xong. 0 = bấm một cái là xong.
+        /// float.PositiveInfinity = làm liên tục khi giữ: OnHoldProgress nhận deltaTime mỗi frame, nhận 0 khi thả.
         /// </summary>
         float HoldDuration { get; }
 

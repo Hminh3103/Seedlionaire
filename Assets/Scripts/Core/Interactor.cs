@@ -18,7 +18,8 @@ namespace Seedlionaire.Core
         bool holdDone;
 
         public IInteractable Hovered { get; private set; }
-        public float HoldProgress => holding != null && holding.HoldDuration > 0 ? holdTimer / holding.HoldDuration : 0f;
+        public float HoldProgress => holding != null && holding.HoldDuration > 0 && !float.IsPositiveInfinity(holding.HoldDuration)
+            ? holdTimer / holding.HoldDuration : 0f;
 
         /// <summary>Cho HandGrabber biết đang cầm vật để không bấm máy bằng chuột trái.</summary>
         public System.Func<bool> HandBusy;
@@ -57,6 +58,13 @@ namespace Seedlionaire.Core
                 holding = Hovered;
                 holdTimer = 0f;
                 holdDone = false;
+            }
+
+            if (holding != null && held && float.IsPositiveInfinity(holding.HoldDuration))
+            {
+                // Làm liên tục (sàng, rang...): báo thời gian mỗi frame thay vì tiến độ.
+                holding.OnHoldProgress(Time.deltaTime);
+                return;
             }
 
             if (holding != null && held && !holdDone)

@@ -1,0 +1,571 @@
+using Seedlionaire.Core;
+using Seedlionaire.Economy;
+using Seedlionaire.Harvest;
+using Seedlionaire.Packing;
+using Seedlionaire.Processing;
+using Seedlionaire.UI;
+using Seedlionaire.Upgrades;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using static Seedlionaire.EditorTools.BuildKit;
+
+namespace Seedlionaire.EditorTools
+{
+    /// <summary>
+    /// Dựng scene chính: nông trại với nhà kho đóng gói, ruộng mè, sân sơ chế, người thu mua.
+    /// Menu: Seedlionaire > Build Farm Scene. Chạy lại sẽ ghi đè scene.
+    /// Hình ảnh lấy từ ArtLibrary (nếu có model) hoặc khối xám.
+    /// </summary>
+    public static class FarmSceneBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/Farm.unity";
+
+        static Material wood, darkWood, grass, dirt, roof, metal, red, green, yellow, sesame, stem, white, blue, purple;
+
+        [MenuItem("Seedlionaire/Build Farm Scene")]
+        public static void Build()
+        {
+            EditorSceneManager.SaveOpenScenes();
+            var prodConfig = BalanceImporter.Apply();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Materials();
+
+            CommonBuilder.BuildLight();
+            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogStartDistance = 40f;
+            RenderSettings.fogEndDistance = 110f;
+            RenderSettings.fogColor = new Color(0.8f, 0.86f, 0.92f);
+
+            var world = new GameObject("World").transform;
+            Box("Ground", world, new Vector3(0f, -0.05f, 0f), new Vector3(90f, 0.1f, 90f), grass);
+            Box("Path_Yard", world, new Vector3(9f, 0.005f, 1f), new Vector3(12f, 0.02f, 3f), dirt, false);
+            Box("Path_Field", world, new Vector3(0f, 0.005f, -5f), new Vector3(2.5f, 0.02f, 4f), dirt, false);
+            BuildFence(world);
+
+            // ---- Nhà kho đóng gói ----
+            var barn = BuildBarn(world);
+            var packing = PackingStationBuilder.Build(barn, new Vector3(0f, 0f, 1.2f), Quaternion.identity, infiniteSeeds: false);
+            var scoop = packing.root.transform.Find("Scoop");
+            if (scoop != null) scoop.gameObject.AddComponent<ScoopUpgrade>();
+            var board = Box("UpgradeBoard", barn, new Vector3(-4.85f, 1.6f, 0.5f), new Vector3(0.1f, 1.2f, 1.8f), darkWood);
+            board.AddComponent<UpgradeBoard>();
+            Box("Paper", board.transform, new Vector3(0.6f, 0.05f, 0f), new Vector3(0.2f, 0.8f, 0.8f), white, false);
+
+            // ---- Ruộng mè ----
+            var bundlePrefab = BuildBundlePrefab();
+            var plantPrefab = BuildPlantPrefab(bundlePrefab);
+            var field = new GameObject("Field").transform;
+            field.SetParent(world, false);
+            Box("Soil", field, new Vector3(0f, 0.01f, -12f), new Vector3(13f, 0.04f, 9f), dirt, false);
+            for (int x = 0; x < 7; x++)
+            for (int z = 0; z < 5; z++)
+            {
+                var p = (GameObject)PrefabUtility.InstantiatePrefab(plantPrefab, field);
+                p.transform.position = new Vector3(-5.4f + x * 1.8f, 0.03f, -8.5f - z * 1.7f);
+                p.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            }
+            var harvestSpot = new Vector3(8.5f, 0f, -9f);
+            var harvester = BuildHarvesterRobot(field);
+            var ahv = field.gameObject.AddComponent<AutoHarvestVisual>();
+            SetField(ahv, "harvester", harvester.transform);
+            SetVector3(ahv, "fieldMin", new Vector3(-6f, 0f, -16f));
+            SetVector3(ahv, "fieldMax", new Vector3(6f, 0f, -8f));
+            var harvestVis = BuildStageVisuals(world, StageId.Harvest, harvestSpot, new Vector3(1.8f, 0f, 0f), green, toolPos: new Vector3(1.5f, 0f, -6.5f), toolKind: "sickle");
+            Sign(world, StageId.Harvest, new Vector3(0f, 2.4f, -6.8f), false);
+
+            // ---- Sân sơ chế ----
+            var yard = new GameObject("Yard").transform;
+            yard.SetParent(world, false);
+            Box("YardFloor", yard, new Vector3(12f, 0.01f, 3f), new Vector3(11f, 0.04f, 8f), Mat("Concrete", new Color(0.78f, 0.75f, 0.7f)), false);
+            var thresher = BuildThresher(yard, new Vector3(8.5f, 0f, 1.5f));
+            var winnower = BuildWinnower(yard, new Vector3(12f, 0f, 1.5f));
+            var roaster = BuildRoaster(yard, new Vector3(15.5f, 0f, 1.5f));
+            BuildStageVisuals(yard, StageId.Thresh, new Vector3(8.5f, 0f, 4.5f), new Vector3(0f, 0f, 2f), blue, toolPos: new Vector3(7.3f, 0f, 1f), toolKind: "flail");
+            BuildStageVisuals(yard, StageId.Winnow, new Vector3(12f, 0f, 4.5f), new Vector3(0f, 0f, 2f), yellow, toolPos: new Vector3(10.9f, 0f, 1f), toolKind: "sieve");
+            BuildStageVisuals(yard, StageId.Roast, new Vector3(15.5f, 0f, 4.5f), new Vector3(0f, 0f, 2f), red, toolPos: new Vector3(14.4f, 0f, 1f), toolKind: "paddle");
+            Sign(yard, StageId.Thresh, new Vector3(8.5f, 2.3f, 0.6f), true);
+            Sign(yard, StageId.Winnow, new Vector3(12f, 2.3f, 0.6f), true);
+            Sign(yard, StageId.Roast, new Vector3(15.5f, 2.3f, 0.6f), true);
+
+            // ---- Đóng gói tự động (sau bàn) ----
+            var packSpot = packing.autoPackerSpot.position + new Vector3(-1.2f, 0f, 0.3f);
+            var packVis = BuildStageVisuals(barn, StageId.Pack, packSpot, new Vector3(-1.3f, 0f, 0f), purple, toolPos: Vector3.zero, toolKind: null, scale: 0.7f);
+            SetInt(packVis.GetComponent<StageVisuals>(), "maxCopies", 3);
+            Sign(barn, StageId.Pack, new Vector3(0f, 2.6f, 2.6f), true);
+
+            // ---- Băng chuyền giữa các công đoạn ----
+            var flowItem = BuildFlowItemPrefab();
+            Flow(world, StageId.Harvest, new Vector3(4f, 0.3f, -8f), new Vector3(8.5f, 0.9f, 1.2f), flowItem, 1.5f);
+            Flow(world, StageId.Thresh, new Vector3(9.3f, 0.8f, 1.5f), new Vector3(11.4f, 0.9f, 1.5f), flowItem, 0.6f);
+            Flow(world, StageId.Winnow, new Vector3(12.8f, 0.9f, 1.5f), new Vector3(15f, 1.0f, 1.5f), flowItem, 0.6f);
+            Flow(world, StageId.Roast, new Vector3(15.5f, 1.2f, 1.0f), packing.seedSource.transform.position + Vector3.up * 0.5f, flowItem, 2.5f);
+            var packFlowItem = BuildPackItemPrefab();
+            Flow(world, StageId.Pack, packSpot + Vector3.up * 0.8f, new Vector3(6.5f, 0.5f, -2.5f), packFlowItem, 0.8f);
+            BuildTruck(world, new Vector3(8f, 0f, -3.5f));
+
+            // ---- Người thu mua ----
+            var buyer = BuildBuyer(barn, new Vector3(2.2f, 0f, 2.5f));
+
+            // ---- Người chơi + hệ thống ----
+            CommonBuilder.BuildPlayer(new Vector3(0f, 0f, 0.5f), 0f);
+            var systems = CommonBuilder.BuildSystems();
+            var ups = systems.AddComponent<UpgradeState>();
+            SetField(ups, "config", AssetDatabase.LoadAssetAtPath<ProductionConfig>(BalanceImporter.ConfigPath));
+            var line = systems.AddComponent<ProductionLine>();
+            SetField(line, "packingBin", packing.seedSource);
+            systems.AddComponent<UpgradeMenu>();
+            systems.AddComponent<PauseMenu>();
+            systems.AddComponent<GameFlow>();
+            BuildConfetti(systems.transform);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddToBuildSettings(ScenePath, true);
+            Debug.Log("[Seedlionaire] Đã dựng scene " + ScenePath);
+        }
+
+        // ================== Vật liệu ==================
+
+        static void Materials()
+        {
+            wood = Mat("Wood", new Color(0.72f, 0.52f, 0.33f));
+            darkWood = Mat("DarkWood", new Color(0.45f, 0.3f, 0.18f));
+            grass = Mat("Grass", new Color(0.52f, 0.74f, 0.36f));
+            dirt = Mat("Dirt", new Color(0.55f, 0.4f, 0.27f));
+            roof = Mat("Roof", new Color(0.78f, 0.32f, 0.24f));
+            metal = Mat("Metal", new Color(0.6f, 0.62f, 0.66f), 0.6f);
+            red = Mat("Red", new Color(0.85f, 0.3f, 0.25f));
+            green = Mat("Green", new Color(0.4f, 0.7f, 0.35f));
+            yellow = Mat("Yellow", new Color(0.97f, 0.8f, 0.3f));
+            blue = Mat("Blue", new Color(0.35f, 0.55f, 0.85f));
+            purple = Mat("Purple", new Color(0.62f, 0.45f, 0.8f));
+            sesame = Mat("Sesame", PackingStationBuilder.SesameColor, 0.35f);
+            stem = Mat("Stem", new Color(0.45f, 0.62f, 0.25f));
+            white = Mat("White", new Color(0.97f, 0.96f, 0.92f));
+        }
+
+        // ================== Nhà kho ==================
+
+        static Transform BuildBarn(Transform world)
+        {
+            var barn = new GameObject("Barn").transform;
+            barn.SetParent(world, false);
+            const float h = 3.6f;
+            Box("Floor", barn, new Vector3(0f, 0.01f, 1f), new Vector3(10f, 0.04f, 8f), Mat("BarnFloor", new Color(0.66f, 0.55f, 0.42f)), false);
+            Box("Wall_N", barn, new Vector3(0f, h / 2f, 5f), new Vector3(10f, h, 0.2f), wood);
+            Box("Wall_W", barn, new Vector3(-5f, h / 2f, 1f), new Vector3(0.2f, h, 8f), wood);
+            // Tường đông có cửa lớn ra sân sơ chế (z -1.5..1.5)
+            Box("Wall_E1", barn, new Vector3(5f, h / 2f, 3.75f), new Vector3(0.2f, h, 2.5f), wood);
+            Box("Wall_E2", barn, new Vector3(5f, h / 2f, -2.25f), new Vector3(0.2f, h, 1.5f), wood);
+            Box("Wall_E_Top", barn, new Vector3(5f, h - 0.5f, 0.75f), new Vector3(0.2f, 1f, 3.5f), wood);
+            // Tường nam có cửa ra ruộng (x -1.5..1.5)
+            Box("Wall_S1", barn, new Vector3(-3.25f, h / 2f, -3f), new Vector3(3.5f, h, 0.2f), wood);
+            Box("Wall_S2", barn, new Vector3(3.25f, h / 2f, -3f), new Vector3(3.5f, h, 0.2f), wood);
+            Box("Wall_S_Top", barn, new Vector3(0f, h - 0.5f, -3f), new Vector3(3f, 1f, 0.2f), wood);
+            var roofL = Box("Roof_L", barn, new Vector3(-2.6f, h + 1.1f, 1f), new Vector3(6f, 0.15f, 8.6f), roof);
+            roofL.transform.localRotation = Quaternion.Euler(0f, 0f, 25f);
+            var roofR = Box("Roof_R", barn, new Vector3(2.6f, h + 1.1f, 1f), new Vector3(6f, 0.15f, 8.6f), roof);
+            roofR.transform.localRotation = Quaternion.Euler(0f, 0f, -25f);
+            Box("Gable_N", barn, new Vector3(0f, h + 0.9f, 4.95f), new Vector3(7f, 1.8f, 0.1f), wood, false);
+            Box("Gable_S", barn, new Vector3(0f, h + 0.9f, -2.95f), new Vector3(7f, 1.8f, 0.1f), wood, false);
+            var lampGo = new GameObject("Lamp");
+            lampGo.transform.SetParent(barn, false);
+            lampGo.transform.localPosition = new Vector3(0f, 3.2f, 1.2f);
+            var lamp = lampGo.AddComponent<Light>();
+            lamp.type = LightType.Point;
+            lamp.range = 9f;
+            lamp.intensity = 2.5f;
+            lamp.color = new Color(1f, 0.85f, 0.6f);
+            Box("Bulb", lampGo.transform, Vector3.zero, Vector3.one * 0.15f, Mat("Bulb", new Color(1f, 0.95f, 0.7f)), false);
+            return barn;
+        }
+
+        static void BuildFence(Transform world)
+        {
+            var fence = new GameObject("Fence").transform;
+            fence.SetParent(world, false);
+            const float r = 26f;
+            for (int side = 0; side < 4; side++)
+            for (float k = -r; k <= r; k += 2f)
+            {
+                Vector3 p = side switch
+                {
+                    0 => new Vector3(k, 0f, r),
+                    1 => new Vector3(k, 0f, -r),
+                    2 => new Vector3(r, 0f, k),
+                    _ => new Vector3(-r, 0f, k),
+                };
+                Box("Post", fence, p + Vector3.up * 0.5f, new Vector3(0.15f, 1f, 0.15f), darkWood, false);
+            }
+            Box("Rail_N", fence, new Vector3(0f, 0.7f, r), new Vector3(2 * r, 0.1f, 0.06f), wood, true);
+            Box("Rail_S", fence, new Vector3(0f, 0.7f, -r), new Vector3(2 * r, 0.1f, 0.06f), wood, true);
+            Box("Rail_E", fence, new Vector3(r, 0.7f, 0f), new Vector3(0.06f, 0.1f, 2 * r), wood, true);
+            Box("Rail_W", fence, new Vector3(-r, 0.7f, 0f), new Vector3(0.06f, 0.1f, 2 * r), wood, true);
+            // Tường vô hình để không đi ra khỏi nông trại
+            foreach (var (pos, size) in new[] {
+                         (new Vector3(0, 1.5f, r), new Vector3(2 * r, 3, 0.2f)), (new Vector3(0, 1.5f, -r), new Vector3(2 * r, 3, 0.2f)),
+                         (new Vector3(r, 1.5f, 0), new Vector3(0.2f, 3, 2 * r)), (new Vector3(-r, 1.5f, 0), new Vector3(0.2f, 3, 2 * r)) })
+            {
+                var go = new GameObject("Bound");
+                go.transform.SetParent(fence, false);
+                go.transform.localPosition = pos;
+                go.AddComponent<BoxCollider>().size = size;
+            }
+        }
+
+        // ================== Ruộng ==================
+
+        static GameObject BuildBundlePrefab()
+        {
+            var b = new GameObject("SesameBundle");
+            var body = Cylinder("Stalks", b.transform, Vector3.zero, new Vector3(0.22f, 0.32f, 0.22f), stem);
+            Object.DestroyImmediate(body.GetComponent<Collider>());
+            Cylinder("Tie", b.transform, Vector3.zero, new Vector3(0.24f, 0.04f, 0.24f), Mat("Rope", new Color(0.8f, 0.65f, 0.4f)), false);
+            Box("Pods", b.transform, new Vector3(0f, 0.3f, 0f), new Vector3(0.26f, 0.12f, 0.26f), sesame, false);
+            var col = b.AddComponent<CapsuleCollider>();
+            col.radius = 0.12f; col.height = 0.72f; col.direction = 1;
+            MakeDynamic(b, 1.5f);
+            var g = b.AddComponent<Grabbable>();
+            g.promptKey = "prompt_grab_bundle";
+            g.handling = 0.8f;
+            b.AddComponent<SesameBundle>();
+            return SavePrefab(b, "SesameBundle");
+        }
+
+        static GameObject BuildPlantPrefab(GameObject bundle)
+        {
+            var p = new GameObject("SesamePlant");
+            var stalks = Empty("Stalks", p.transform, Vector3.zero).transform;
+            for (int i = 0; i < 3; i++)
+            {
+                float a = i * 120f * Mathf.Deg2Rad;
+                var s = Cylinder("Stem", stalks, new Vector3(Mathf.Cos(a) * 0.08f, 0.55f, Mathf.Sin(a) * 0.08f), new Vector3(0.05f, 0.55f, 0.05f), stem, false);
+                s.transform.localRotation = Quaternion.Euler(Mathf.Sin(a) * 6f, 0f, Mathf.Cos(a) * 6f);
+                for (int k = 0; k < 3; k++)
+                    Box("Pod", s.transform, new Vector3(0.9f, 0.1f + k * 0.3f, 0f), new Vector3(1.2f, 0.12f, 1.2f), sesame, false);
+            }
+            Box("Leaves", stalks, new Vector3(0f, 0.9f, 0f), new Vector3(0.45f, 0.08f, 0.45f), Mat("Leaf", new Color(0.35f, 0.6f, 0.22f)), false);
+            var col = p.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0f, 0.55f, 0f); col.radius = 0.25f; col.height = 1.1f;
+            col.isTrigger = false;
+            var plant = p.AddComponent<SesamePlant>();
+            SetField(plant, "stalks", stalks);
+            SetField(plant, "bundlePrefab", bundle);
+            // Cây không cản người chơi đi xuyên (chỉ để nhắm vào): đặt layer IgnorePlayer qua collider trigger riêng
+            return SavePrefab(p, "SesamePlant");
+        }
+
+        static GameObject BuildHarvesterRobot(Transform parent)
+        {
+            var h = new GameObject("Harvester");
+            h.transform.SetParent(parent, false);
+            h.transform.localPosition = new Vector3(0f, 0f, -12f);
+            Box("Body", h.transform, new Vector3(0f, 0.6f, 0f), new Vector3(1.1f, 0.7f, 1.4f), green, false);
+            Box("Cab", h.transform, new Vector3(0f, 1.2f, -0.2f), new Vector3(0.8f, 0.6f, 0.7f), Mat("Glass", new Color(0.7f, 0.85f, 0.95f), 0.8f), false);
+            var reel = Cylinder("Reel", h.transform, new Vector3(0f, 0.5f, 0.85f), new Vector3(0.4f, 0.65f, 0.4f), yellow, false);
+            reel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            var sp = reel.AddComponent<Spinner>();
+            sp.axis = Vector3.up; sp.degreesPerSecond = 360f;
+            foreach (var x in new[] { -0.5f, 0.5f })
+            foreach (var z in new[] { -0.45f, 0.45f })
+            {
+                var w = Cylinder("Wheel", h.transform, new Vector3(x, 0.25f, z), new Vector3(0.5f, 0.08f, 0.5f), darkWood, false);
+                w.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            }
+            h.SetActive(false);
+            return h;
+        }
+
+        // ================== Sân sơ chế ==================
+
+        static GameObject BuildThresher(Transform parent, Vector3 pos)
+        {
+            var root = Empty("Thresher", parent, pos);
+            var tub = OpenBox("Tub", root.transform, Vector3.zero, new Vector3(1.3f, 0.7f, 1.1f), 0.08f, wood);
+            Box("Straw", tub.transform, new Vector3(0f, 0.2f, 0f), new Vector3(1.1f, 0.25f, 0.9f), sesame, false);
+            var hopper = Trigger("Hopper", root.transform, new Vector3(0f, 0.6f, 0f), new Vector3(1.15f, 0.8f, 0.95f));
+            hopper.gameObject.AddComponent<BundleHopper>();
+            var flail = Empty("Flail", root.transform, new Vector3(0f, 1.05f, 0f));
+            var stick = Cylinder("Stick", flail.transform, Vector3.zero, new Vector3(0.08f, 0.45f, 0.08f), darkWood, false);
+            stick.transform.localRotation = Quaternion.Euler(0f, 0f, 70f);
+            var ws = root.AddComponent<WorkStation>();
+            SetInt(ws, "stage", (int)StageId.Thresh);
+            SetInt(ws, "mode", (int)WorkStation.Mode.Click);
+            SetString(ws, "verbKey", "prompt_thresh");
+            SetString(ws, "emptyKey", "station_empty_thresh");
+            SetString(ws, "sound", "thresh");
+            SetField(ws, "workPart", flail.transform);
+            SetField(ws, "workParticles", Particles(root.transform, new Vector3(0f, 0.6f, 0f), new Color(0.9f, 0.8f, 0.45f), 0.6f, -1f));
+            return root;
+        }
+
+        static GameObject BuildWinnower(Transform parent, Vector3 pos)
+        {
+            var root = Empty("Winnower", parent, pos);
+            Box("Stand", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(1f, 0.8f, 0.8f), darkWood);
+            var basket = Empty("Basket", root.transform, new Vector3(0f, 0.85f, 0f));
+            Cylinder("Tray", basket.transform, Vector3.zero, new Vector3(1.1f, 0.03f, 1.1f), Mat("Bamboo", new Color(0.85f, 0.7f, 0.42f)), false);
+            Cylinder("Seeds", basket.transform, new Vector3(0f, 0.03f, 0f), new Vector3(0.7f, 0.02f, 0.7f), sesame, false);
+            var ws = root.AddComponent<WorkStation>();
+            SetInt(ws, "stage", (int)StageId.Winnow);
+            SetInt(ws, "mode", (int)WorkStation.Mode.Hold);
+            SetString(ws, "verbKey", "prompt_winnow");
+            SetString(ws, "emptyKey", "station_empty_winnow");
+            SetString(ws, "sound", "winnow");
+            SetField(ws, "workPart", basket.transform);
+            SetField(ws, "workParticles", Particles(root.transform, new Vector3(0f, 1f, 0f), new Color(0.75f, 0.62f, 0.4f, 0.8f), 1.2f, -0.2f));
+            return root;
+        }
+
+        static GameObject BuildRoaster(Transform parent, Vector3 pos)
+        {
+            var root = Empty("Roaster", parent, pos);
+            Box("Stove", root.transform, new Vector3(0f, 0.4f, 0f), new Vector3(0.9f, 0.8f, 0.9f), Mat("Brick", new Color(0.7f, 0.38f, 0.28f)));
+            Box("Fire", root.transform, new Vector3(0f, 0.25f, -0.46f), new Vector3(0.4f, 0.25f, 0.02f), Mat("Fire", new Color(1f, 0.55f, 0.15f)), false);
+            Cylinder("Wok", root.transform, new Vector3(0f, 0.85f, 0f), new Vector3(0.8f, 0.06f, 0.8f), Mat("Iron", new Color(0.25f, 0.25f, 0.27f), 0.5f), false);
+            Cylinder("Seeds", root.transform, new Vector3(0f, 0.9f, 0f), new Vector3(0.6f, 0.02f, 0.6f), Mat("Roasted", new Color(0.8f, 0.6f, 0.35f)), false);
+            var paddle = Empty("Paddle", root.transform, new Vector3(0f, 1.05f, 0f));
+            var stick = Cylinder("Stick", paddle.transform, new Vector3(0.1f, 0.1f, 0f), new Vector3(0.05f, 0.35f, 0.05f), darkWood, false);
+            stick.transform.localRotation = Quaternion.Euler(0f, 0f, -35f);
+            var ws = root.AddComponent<WorkStation>();
+            SetInt(ws, "stage", (int)StageId.Roast);
+            SetInt(ws, "mode", (int)WorkStation.Mode.Hold);
+            SetString(ws, "verbKey", "prompt_roast");
+            SetString(ws, "emptyKey", "station_empty_roast");
+            SetString(ws, "sound", "roast");
+            SetField(ws, "workPart", paddle.transform);
+            SetField(ws, "workParticles", Particles(root.transform, new Vector3(0f, 1f, 0f), new Color(0.9f, 0.9f, 0.9f, 0.6f), 1.5f, -0.3f));
+            return root;
+        }
+
+        static ParticleSystem Particles(Transform parent, Vector3 pos, Color color, float speed, float gravity)
+        {
+            var go = Empty("Particles", parent, pos);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.loop = false;
+            main.startLifetime = 0.9f;
+            main.startSpeed = speed;
+            main.startSize = 0.07f;
+            main.startColor = color;
+            main.gravityModifier = gravity;
+            var em = ps.emission; em.rateOverTime = 0;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Hemisphere; shape.radius = 0.4f;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(color, 0), new GradientColorKey(color, 1) },
+                new[] { new GradientAlphaKey(color.a, 0), new GradientAlphaKey(0f, 1) });
+            col.color = grad;
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = ParticleMat("Puff", Color.white);
+            return ps;
+        }
+
+        // ================== Máy theo cấp ==================
+
+        static GameObject BuildStageVisuals(Transform parent, StageId stage, Vector3 machinePos, Vector3 copyOffset, Material accent,
+            Vector3 toolPos, string toolKind, float scale = 1f)
+        {
+            var root = new GameObject("Machines_" + stage);
+            root.transform.SetParent(parent, false);
+            var sv = root.AddComponent<StageVisuals>();
+            SetInt(sv, "stage", (int)stage);
+            SetVector3(sv, "copyOffset", copyOffset);
+
+            if (toolKind != null)
+            {
+                var tool = BuildTool(root.transform, toolPos, toolKind);
+                SetField(sv, "tool", tool);
+            }
+
+            var so = new SerializedObject(sv);
+            var arr = so.FindProperty("machines");
+            arr.arraySize = 3;
+            for (int i = 0; i < 3; i++)
+            {
+                var m = BuildMachine(root.transform, machinePos, i + 2, accent, scale);
+                arr.GetArrayElementAtIndex(i).objectReferenceValue = m;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return root;
+        }
+
+        static GameObject BuildTool(Transform parent, Vector3 pos, string kind)
+        {
+            var t = Empty("Tool_" + kind, parent, pos);
+            Box("Crate", t.transform, new Vector3(0f, 0.2f, 0f), new Vector3(0.5f, 0.4f, 0.5f), wood);
+            switch (kind)
+            {
+                case "sickle":
+                    Cylinder("Handle", t.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.05f, 0.18f, 0.05f), darkWood, false);
+                    Box("Blade", t.transform, new Vector3(0.12f, 0.75f, 0f), new Vector3(0.3f, 0.04f, 0.02f), metal, false);
+                    break;
+                case "flail":
+                    Cylinder("Handle", t.transform, new Vector3(0f, 0.65f, 0f), new Vector3(0.06f, 0.3f, 0.06f), darkWood, false);
+                    Cylinder("Swing", t.transform, new Vector3(0.12f, 0.95f, 0f), new Vector3(0.07f, 0.15f, 0.07f), wood, false);
+                    break;
+                case "sieve":
+                    Cylinder("Sieve", t.transform, new Vector3(0f, 0.45f, 0f), new Vector3(0.6f, 0.05f, 0.6f), metal, false);
+                    break;
+                default:
+                    Cylinder("Paddle", t.transform, new Vector3(0f, 0.65f, 0f), new Vector3(0.05f, 0.3f, 0.05f), darkWood, false);
+                    Box("Blade", t.transform, new Vector3(0f, 0.95f, 0f), new Vector3(0.15f, 0.12f, 0.02f), wood, false);
+                    break;
+            }
+            Box("Star", t.transform, new Vector3(0f, 1.25f, 0f), new Vector3(0.15f, 0.15f, 0.15f), yellow, false)
+                .AddComponent<Spinner>().degreesPerSecond = 90f;
+            t.SetActive(false);
+            return t;
+        }
+
+        /// <summary>Máy khối xám: cấp 2 nhỏ, cấp 3 to có ống khói, cấp 4 khổng lồ phi lý.</summary>
+        static GameObject BuildMachine(Transform parent, Vector3 pos, int level, Material accent, float scale)
+        {
+            var m = Empty($"Machine_L{level}", parent, pos);
+            m.transform.localScale = Vector3.one * scale;
+            var t = m.transform;
+            switch (level)
+            {
+                case 2:
+                    Box("Body", t, new Vector3(0f, 0.55f, 0f), new Vector3(1.1f, 1.1f, 1.1f), metal);
+                    Box("Stripe", t, new Vector3(0f, 0.9f, -0.56f), new Vector3(1.0f, 0.15f, 0.02f), accent, false);
+                    var w = Cylinder("Wheel", t, new Vector3(0.58f, 0.6f, 0f), new Vector3(0.6f, 0.05f, 0.6f), accent, false);
+                    w.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    w.AddComponent<Spinner>().degreesPerSecond = 240f;
+                    break;
+                case 3:
+                    Box("Body", t, new Vector3(0f, 0.8f, 0f), new Vector3(1.6f, 1.6f, 1.4f), accent);
+                    Box("Panel", t, new Vector3(0f, 0.9f, -0.71f), new Vector3(1.2f, 0.6f, 0.02f), white, false);
+                    Cylinder("Chimney", t, new Vector3(0.5f, 2.0f, 0.3f), new Vector3(0.25f, 0.5f, 0.25f), metal, false)
+                        .AddComponent<Spinner>().bob = 0.05f;
+                    foreach (var x in new[] { -0.5f, 0.3f })
+                    {
+                        var g = Cylinder("Gear", t, new Vector3(x, 1.2f, -0.75f), new Vector3(0.4f, 0.04f, 0.4f), yellow, false);
+                        g.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                        g.AddComponent<Spinner>().degreesPerSecond = x < 0 ? 300f : -300f;
+                    }
+                    Box("Belt", t, new Vector3(0f, 0.3f, -1.2f), new Vector3(1.4f, 0.1f, 1f), Mat("Belt", new Color(0.2f, 0.2f, 0.22f)), false);
+                    break;
+                default:
+                    Box("Base", t, new Vector3(0f, 0.6f, 0f), new Vector3(2.2f, 1.2f, 2.2f), metal);
+                    var tower = Box("Tower", t, new Vector3(0f, 2.2f, 0f), new Vector3(1.4f, 2f, 1.4f), accent, false);
+                    tower.AddComponent<Spinner>().degreesPerSecond = 40f;
+                    var dish = Cylinder("Dish", t, new Vector3(0f, 3.6f, 0f), new Vector3(1.8f, 0.08f, 1.8f), yellow, false);
+                    dish.AddComponent<Spinner>().degreesPerSecond = -120f;
+                    var orb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    orb.name = "Orb";
+                    Object.DestroyImmediate(orb.GetComponent<Collider>());
+                    orb.transform.SetParent(t, false);
+                    orb.transform.localPosition = new Vector3(0f, 4.1f, 0f);
+                    orb.transform.localScale = Vector3.one * 0.6f;
+                    orb.GetComponent<MeshRenderer>().sharedMaterial = Mat("Glow", new Color(0.6f, 1f, 0.9f), 0.9f);
+                    var sp = orb.AddComponent<Spinner>(); sp.bob = 0.25f; sp.bobSpeed = 3f;
+                    break;
+            }
+            m.SetActive(false);
+            return m;
+        }
+
+        static void Sign(Transform parent, StageId stage, Vector3 pos, bool showInput)
+        {
+            var go = Empty("Sign_" + stage, parent, pos);
+            var s = go.AddComponent<StationSign>();
+            SetInt(s, "stage", (int)stage);
+            var so = new SerializedObject(s);
+            so.FindProperty("showInput").boolValue = showInput;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static GameObject BuildFlowItemPrefab()
+        {
+            var go = Box("Sack", null, Vector3.zero, new Vector3(0.25f, 0.18f, 0.3f), Mat("Sack", new Color(0.85f, 0.75f, 0.55f)), false);
+            go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return SavePrefab(go, "FlowSack");
+        }
+
+        static GameObject BuildPackItemPrefab()
+        {
+            var go = Box("Pack", null, Vector3.zero, new Vector3(0.16f, 0.22f, 0.08f), Mat("Bag", new Color(0.98f, 0.82f, 0.4f), 0.4f), false);
+            go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return SavePrefab(go, "FlowPack");
+        }
+
+        static void Flow(Transform parent, StageId stage, Vector3 from, Vector3 to, GameObject item, float arc)
+        {
+            var go = new GameObject("Flow_" + stage);
+            go.transform.SetParent(parent, false);
+            var a = Empty("From", go.transform, from);
+            var b = Empty("To", go.transform, to);
+            var f = go.AddComponent<FlowVisual>();
+            SetInt(f, "stage", (int)stage);
+            SetField(f, "from", a.transform);
+            SetField(f, "to", b.transform);
+            SetField(f, "itemPrefab", item);
+            SetFloat(f, "arcHeight", arc);
+        }
+
+        static void BuildTruck(Transform parent, Vector3 pos)
+        {
+            var t = Empty("Truck", parent, pos);
+            t.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            Box("Bed", t.transform, new Vector3(0f, 0.9f, -0.6f), new Vector3(1.8f, 0.9f, 2.6f), blue);
+            Box("Cab", t.transform, new Vector3(0f, 1.1f, 1.3f), new Vector3(1.8f, 1.4f, 1.2f), white);
+            Box("Window", t.transform, new Vector3(0f, 1.4f, 1.91f), new Vector3(1.5f, 0.5f, 0.02f), Mat("Glass", new Color(0.7f, 0.85f, 0.95f), 0.8f), false);
+            foreach (var x in new[] { -0.9f, 0.9f })
+            foreach (var z in new[] { -1.2f, 1.3f })
+            {
+                var w = Cylinder("Wheel", t.transform, new Vector3(x, 0.4f, z), new Vector3(0.8f, 0.12f, 0.8f), Mat("Tire", new Color(0.15f, 0.15f, 0.15f)), false);
+                w.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            }
+        }
+
+        // ================== Người thu mua ==================
+
+        static GameObject BuildBuyer(Transform parent, Vector3 pos)
+        {
+            var b = Empty("Buyer_ChuTu", parent, pos);
+            b.transform.localRotation = Quaternion.Euler(0f, -110f, 0f);
+            var body = Cylinder("Body", b.transform, new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.55f, 0.45f), Mat("Shirt", new Color(0.3f, 0.6f, 0.75f)));
+            Box("Pants", b.transform, new Vector3(0f, 0.25f, 0f), new Vector3(0.45f, 0.5f, 0.35f), Mat("Pants", new Color(0.25f, 0.25f, 0.3f)), false);
+            var head = Empty("Head", b.transform, new Vector3(0f, 1.45f, 0f));
+            var face = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            face.name = "Face";
+            face.transform.SetParent(head.transform, false);
+            face.transform.localScale = Vector3.one * 0.42f;
+            face.GetComponent<MeshRenderer>().sharedMaterial = Mat("Skin", new Color(0.92f, 0.72f, 0.55f));
+            Object.DestroyImmediate(face.GetComponent<Collider>());
+            var eyeMat = Mat("Eye", new Color(0.1f, 0.08f, 0.06f));
+            Box("Eye_L", head.transform, new Vector3(-0.08f, 0.04f, 0.19f), new Vector3(0.05f, 0.07f, 0.02f), eyeMat, false);
+            Box("Eye_R", head.transform, new Vector3(0.08f, 0.04f, 0.19f), new Vector3(0.05f, 0.07f, 0.02f), eyeMat, false);
+            Box("Mustache", head.transform, new Vector3(0f, -0.06f, 0.2f), new Vector3(0.18f, 0.04f, 0.03f), eyeMat, false);
+            var hat = Cylinder("Hat", head.transform, new Vector3(0f, 0.2f, 0f), new Vector3(0.6f, 0.08f, 0.6f), Mat("Straw", new Color(0.9f, 0.8f, 0.5f)), false);
+            Cylinder("HatTop", hat.transform, new Vector3(0f, 1.2f, 0f), new Vector3(0.6f, 1.5f, 0.6f), Mat("Straw", new Color(0.9f, 0.8f, 0.5f)), false);
+            var anchor = Empty("BubbleAnchor", b.transform, new Vector3(0f, 2.25f, 0f));
+            var buyer = b.AddComponent<Buyer>();
+            SetField(buyer, "head", head.transform);
+            SetField(buyer, "bubbleAnchor", anchor.transform);
+            return b;
+        }
+
+        static void BuildConfetti(Transform parent)
+        {
+            var go = Empty("Confetti", parent, Vector3.zero);
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.playOnAwake = false; main.loop = false; main.duration = 3f;
+            main.startLifetime = 4f; main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.1f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.3f), new Color(1f, 0.4f, 0.4f));
+            main.gravityModifier = 0.4f;
+            main.useUnscaledTime = true;
+            main.maxParticles = 2000;
+            var em = ps.emission; em.rateOverTime = 300;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 50f;
+            go.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = ParticleMat("Confetti", Color.white);
+            go.AddComponent<Confetti>();
+        }
+    }
+}

@@ -10,7 +10,7 @@ namespace Seedlionaire.UI
     /// </summary>
     public class HUD : MonoBehaviour
     {
-        Text counter, goal, money, rate;
+        Text counter, goal, money, rate, order;
         Image barFill;
         double shownPackages, shownMoney;
         float bump;
@@ -52,7 +52,15 @@ namespace Seedlionaire.UI
             money = UIFactory.NewText("Money", moneyCard.transform, 40, new Color(1f, 0.88f, 0.4f));
             money.rectTransform.Stretch(8);
             UIFactory.AddOutline(money, new Color(0, 0, 0, 0.5f), 2f);
+
+            var orderCard = UIFactory.NewImage("OrderCard", root, new Color(0.15f, 0.1f, 0.05f, 0.55f), UIFactory.Rounded);
+            orderCard.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -96), new Vector2(380, 110));
+            order = UIFactory.NewText("Order", orderCard.transform, 24, new Color(1f, 0.95f, 0.85f), TextAnchor.MiddleLeft);
+            order.rectTransform.Stretch(14);
+            orderCardGo = orderCard.gameObject;
         }
+
+        GameObject orderCardGo;
 
         void OnEnable()
         {
@@ -94,6 +102,9 @@ namespace Seedlionaire.UI
             goal.text = Loc.Get("hud_goal", NumberFormat.Short(w.Config.goalPackages),
                 (w.GoalProgress * 100d).ToString(w.GoalProgress < 0.01 ? "0.0000" : "0.00"));
             rate.text = AutoRate > 0 ? Loc.Get("hud_rate", NumberFormat.Rate(AutoRate)) : "";
+            var buyer = Buyer.Instance;
+            orderCardGo.SetActive(buyer != null);
+            if (buyer != null) order.text = buyer.OrderText();
             float fill = Mathf.Max((float)w.GoalProgress, w.PackagesSold > 0 ? 0.004f : 0f);
             barFill.rectTransform.anchorMax = new Vector2(fill, 1f);
 

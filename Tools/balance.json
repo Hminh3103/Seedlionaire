@@ -1,0 +1,173 @@
+{
+  "goalPackages": 1000000000,
+  "autoPackPrice": 2000,
+  "gramsPerPack": 100,
+  "stages": [
+    {
+      "id": "harvest",
+      "manualSecondsPerPack": 8,
+      "expansionCostFactor": 0.5,
+      "expansionGrowth": 1.2,
+      "levels": [
+        {
+          "cost": 6000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 0
+        },
+        {
+          "cost": 30000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 60
+        },
+        {
+          "cost": 2000000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 3000
+        },
+        {
+          "cost": 1000000000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 400000
+        }
+      ]
+    },
+    {
+      "id": "thresh",
+      "manualSecondsPerPack": 6,
+      "expansionCostFactor": 0.5,
+      "expansionGrowth": 1.2,
+      "levels": [
+        {
+          "cost": 4800.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 0
+        },
+        {
+          "cost": 24000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 60
+        },
+        {
+          "cost": 1600000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 3000
+        },
+        {
+          "cost": 800000000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 400000
+        }
+      ]
+    },
+    {
+      "id": "winnow",
+      "manualSecondsPerPack": 4,
+      "expansionCostFactor": 0.5,
+      "expansionGrowth": 1.2,
+      "levels": [
+        {
+          "cost": 4200.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 0
+        },
+        {
+          "cost": 21000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 60
+        },
+        {
+          "cost": 1400000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 3000
+        },
+        {
+          "cost": 700000000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 400000
+        }
+      ]
+    },
+    {
+      "id": "roast",
+      "manualSecondsPerPack": 4,
+      "expansionCostFactor": 0.5,
+      "expansionGrowth": 1.2,
+      "levels": [
+        {
+          "cost": 4200.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 0
+        },
+        {
+          "cost": 21000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 60
+        },
+        {
+          "cost": 1400000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 3000
+        },
+        {
+          "cost": 700000000.0,
+          "manualMult": 3,
+          "autoGramsPerSec": 400000
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "manualSecondsPerPack": 18,
+      "expansionCostFactor": 0.5,
+      "expansionGrowth": 1.2,
+      "levels": [
+        {
+          "cost": 7200.0,
+          "manualMult": 2,
+          "autoGramsPerSec": 0
+        },
+        {
+          "cost": 36000.0,
+          "manualMult": 2,
+          "autoGramsPerSec": 60
+        },
+        {
+          "cost": 2400000.0,
+          "manualMult": 2,
+          "autoGramsPerSec": 3000
+        },
+        {
+          "cost": 1200000000.0,
+          "manualMult": 2,
+          "autoGramsPerSec": 400000
+        }
+      ]
+    }
+  ],
+  "brand": [
+    {
+      "cost": 30000,
+      "mult": 1.5
+    },
+    {
+      "cost": 1500000,
+      "mult": 1.5
+    },
+    {
+      "cost": 60000000,
+      "mult": 2
+    },
+    {
+      "cost": 5000000000,
+      "mult": 2
+    },
+    {
+      "cost": 1000000000000,
+      "mult": 2
+    },
+    {
+      "cost": 50000000000000,
+      "mult": 2
+    }
+  ]
+}

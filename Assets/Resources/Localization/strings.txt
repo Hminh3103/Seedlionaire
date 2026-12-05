@@ -43,3 +43,166 @@ grade_perfect | HOÀN HẢO! | PERFECT!
 grade_good | Đẹp! | Nice!
 grade_under | Hơi thiếu... | A bit light...
 grade_over | Hơi dư... | A bit heavy...
+
+# ---- Tên game, màn hình bắt đầu ----
+game_title | MÈ 1 TỶ GÓI | A BILLION SESAME PACKS
+game_tagline | Một con dao, một cái thúng, và một mục tiêu hơi bị phi lý. | One knife, one basket, and a slightly unreasonable goal.
+btn_play | Bắt đầu | Start
+btn_continue | Chơi tiếp | Continue
+btn_new_game | Chơi lại từ đầu | New game
+btn_language | Ngôn ngữ: Tiếng Việt | Language: English
+btn_ok | OK | OK
+controls_help | WASD: đi · Chuột: nhìn · Chuột trái: cầm · Chuột phải: nghiêng để đổ · E: dùng · Tab: nâng cấp · Esc: tạm dừng | WASD: walk · Mouse: look · Left click: grab · Right click: tilt to pour · E: use · Tab: upgrades · Esc: pause
+tutorial_start | Mẹo: múc mè ở thùng xám, giữ chuột phải để đổ vào túi vàng cho đủ 100g, đặt túi vào máy ép đỏ, bấm E, dán nhãn rồi thả vào thùng xanh. Hết mè thì ra ruộng cắt cây! | Tip: scoop seeds from the grey bin, hold right click to pour into a yellow bag until it's 100g, put it in the red sealer, press E, add a label, then drop it in the green crate. Out of seeds? Go cut sesame in the field!
+welcome_back_title | Chào mừng quay lại! | Welcome back!
+welcome_back_body | Bạn đi vắng {0}.\nTrong lúc đó dây chuyền đã đóng {1} gói\nvà kiếm được {2}. | You were away for {0}.\nMeanwhile the line packed {1} packs\nand earned {2}.
+
+# ---- Menu tạm dừng ----
+pause_title | Tạm dừng | Paused
+btn_resume | Chơi tiếp | Resume
+btn_shake_on | Rung màn hình: Bật | Screen shake: On
+btn_shake_off | Rung màn hình: Tắt | Screen shake: Off
+label_sensitivity | Độ nhạy chuột: {0} | Mouse sensitivity: {0}
+label_volume | Âm lượng: {0}% | Volume: {0}%
+btn_save_quit | Lưu và thoát | Save & quit
+
+# ---- Công đoạn ----
+stage_harvest | Thu hoạch | Harvest
+stage_thresh | Đập mè | Threshing
+stage_winnow | Sàng sảy | Winnowing
+stage_roast | Rang | Roasting
+stage_pack | Đóng gói | Packing
+level_hand | Tay không | Bare hands
+
+lv_harvest_1 | Liềm bén | Sharp Sickle
+lv_harvest_2 | Máy gặt mini | Mini Harvester
+lv_harvest_3 | Đoàn máy gặt | Harvester Convoy
+lv_harvest_4 | Máy gặt vệ tinh | Satellite Reaper
+desc_harvest_1 | Cắt nhanh hơn, bó mè to gấp 3. | Cut faster, bundles 3× bigger.
+desc_harvest_2 | Tự gặt và chở mè tới máy đập. Kêu hơi to. | Harvests and hauls by itself. A bit loud.
+desc_harvest_3 | Cả đoàn máy gặt chạy hàng ngang. Ruộng không kịp mọc. | A whole convoy in formation. The field can barely keep up.
+desc_harvest_4 | Gặt mè từ quỹ đạo. Đừng hỏi làm sao. | Harvests from orbit. Don't ask how.
+lv_thresh_1 | Chày đôi | Double Flail
+lv_thresh_2 | Máy tuốt mè | Threshing Machine
+lv_thresh_3 | Dây chuyền tuốt | Threshing Line
+lv_thresh_4 | Lốc xoáy tuốt mè | Tornado Thresher
+desc_thresh_1 | Mỗi cú đập ra gấp 3 lần hạt. Tay đỡ mỏi. | Each whack yields 3× the seeds. Easier on the arms.
+desc_thresh_2 | Tự tuốt hạt, bạn chỉ cần đứng nhìn cho oai. | Threshes by itself. You just stand there looking important.
+desc_thresh_3 | Ba trống tuốt chạy liền mạch. | Three drums, zero breaks.
+desc_thresh_4 | Một cơn lốc nhỏ, chỉ thổi bay vỏ mè. Rất lịch sự. | A tiny tornado that only blows away husks. Very polite.
+lv_winnow_1 | Nong tre xịn | Premium Bamboo Tray
+lv_winnow_2 | Quạt sảy điện | Electric Winnowing Fan
+lv_winnow_3 | Đường hầm gió | Wind Tunnel
+lv_winnow_4 | Máy sảy phản trọng lực | Anti-Gravity Winnower
+desc_winnow_1 | Lắc một cái sạch gấp 3. | One shake, 3× cleaner.
+desc_winnow_2 | Quạt tự thổi vỏ mè đi chỗ khác. | Blows the husks somewhere else. Automatically.
+desc_winnow_3 | Mè bay qua đường hầm, vỏ bay về nhà hàng xóm. | Seeds fly through, husks fly to the neighbors.
+desc_winnow_4 | Hạt mè lơ lửng, vỏ tự rớt. Khoa học bó tay. | Seeds float, husks fall. Science has given up.
+lv_roast_1 | Xẻng gỗ thần | Trusty Wooden Paddle
+lv_roast_2 | Lò rang quay | Rotary Roaster
+lv_roast_3 | Lò rang băng tải | Conveyor Roaster
+lv_roast_4 | Lò rang mặt trời | Solar Roaster
+desc_roast_1 | Đảo đều tay, rang nhanh gấp 3. | Stir smoother, roast 3× faster.
+desc_roast_2 | Lồng rang tự quay, thơm cả xóm. | A spinning drum. The whole village smells it.
+desc_roast_3 | Mè vào sống, ra thơm, không ai phải đứng bếp. | Raw in, toasty out, nobody stuck at the stove.
+desc_roast_4 | Gom nắng bằng gương khổng lồ. Mặt trời làm thêm giờ. | Giant mirrors focus sunlight. The sun works overtime.
+lv_pack_1 | Muỗng bự | Giant Scoop
+lv_pack_2 | Máy đóng gói | Packing Machine
+lv_pack_3 | Robot đóng gói | Packing Robots
+lv_pack_4 | Máy in gói mè 4D | 4D Pack Printer
+desc_pack_1 | Muỗng chứa gấp đôi, múc nhanh gấp đôi. | Holds twice as much, scoops twice as fast.
+desc_pack_2 | Tự múc, tự ép, tự bán cho chú Tư. | Scoops, seals and sells to Uncle Tu. On its own.
+desc_pack_3 | Một đội robot đóng gói. Robot không bao giờ đóng thiếu. | A squad of packing robots. They never short a pack.
+desc_pack_4 | In ra gói mè hoàn chỉnh, có cả mè bên trong. | Prints finished packs. Sesame included.
+
+brand_title | Thương hiệu | Brand
+brand_current | Giá bán ×{0} · mỗi gói {1} | Price ×{0} · {1} per pack
+brand_1 | Nhãn có logo | Logo on the label
+brand_2 | Quảng cáo loa phường | Neighborhood loudspeaker ad
+brand_3 | Lên chợ mạng | Online marketplace
+brand_4 | Mè xuất khẩu | Export grade
+brand_5 | Mè lên vũ trụ | Space-grade sesame
+brand_6 | Bảo tàng Mè Quốc tế | International Sesame Museum
+
+# ---- Trạm sơ chế, ruộng ----
+prompt_cut | [Giữ E] Cắt cây mè | [Hold E] Cut sesame
+plant_growing | Đang lớn... {0}% | Growing... {0}%
+prompt_thresh | [E] Đập mè (còn {0}g) | [E] Thresh ({0}g left)
+prompt_winnow | [Giữ E] Sàng sảy (còn {0}g) | [Hold E] Winnow ({0}g left)
+prompt_roast | [Giữ E] Đảo mè (còn {0}g) | [Hold E] Stir ({0}g left)
+station_empty_thresh | Thả bó mè vào đây để đập | Drop sesame bundles in here
+station_empty_winnow | Chưa có mè đã đập | Nothing threshed yet
+station_empty_roast | Chưa có mè đã sàng | Nothing winnowed yet
+station_output_full | Kho phía sau đầy rồi! | The next storage is full!
+bundle_added | +{0}g mè bó | +{0}g sesame
+prompt_board | [E] Bảng nâng cấp | [E] Upgrade board
+sign_waiting | Đang chờ: {0}g | Waiting: {0}g
+sign_auto | Máy: {0}g/giây (×{1}) | Machines: {0}g/s (×{1})
+
+# ---- Bảng nâng cấp ----
+upgrades_title | Nâng cấp | Upgrades
+card_current | Hiện tại: {0} | Now: {0}
+card_auto | Tự động: {0}g/giây · {1} máy | Auto: {0}g/s · {1} machines
+card_manual_mult | Làm tay nhanh ×{0} | Manual speed ×{0}
+card_manual | Làm bằng tay | Done by hand
+card_max | Đã tối đa. Hết đường nâng nữa rồi! | Maxed out. Nowhere left to go!
+btn_upgrade | Nâng cấp · {0} | Upgrade · {0}
+btn_maxed | Tối đa | Maxed
+btn_expand | +1 máy · {0} | +1 machine · {0}
+toast_upgraded | {0}: {1}! | {0}: {1}!
+toast_brand | Thương hiệu mới: {0}! | New brand: {0}!
+stats_line | Đã bán {0} gói · Đóng tay {1} gói · Mè rơi vãi {2}g · Tổng thu {3} | Sold {0} packs · Hand-packed {1} · Seeds spilled {2}g · Total earned {3}
+
+# ---- Chú Tư thương lái ----
+buyer_perfect_1 | Gói này đẹp như tranh! | This pack is a work of art!
+buyer_perfect_2 | Đúng 100 gram! Cân tiệm vàng cũng phải khen. | Exactly 100 grams! The jeweler's scale approves.
+buyer_perfect_3 | Đỉnh! Chú đem về khoe cả xóm. | Top notch! I'm showing this to the whole village.
+buyer_good_1 | Được, được! Gần chuẩn rồi. | Good, good! Almost perfect.
+buyer_good_2 | Gói này bán được, con giỏi. | This one'll sell. Nice work.
+buyer_good_3 | Ừ, ổn áp đó. | Yep, solid.
+buyer_under_1 | Ủa, gói này đang ăn kiêng hả con? | Huh, is this pack on a diet?
+buyer_under_2 | Thiếu mè rồi, khách tưởng mua không khí. | A bit light. Customers will think they bought air.
+buyer_under_3 | Nhẹ quá, gió thổi là bay đó con. | So light the wind could carry it off.
+buyer_over_1 | Dư quá! Con làm từ thiện hả? | That's a lot! Running a charity?
+buyer_over_2 | Mè tràn ra rồi kìa, hào phóng ghê. | It's overflowing. How generous.
+buyer_over_3 | Gói này nặng tình nghĩa ghê ha. | This pack is heavy with good intentions.
+buyer_idle_1 | Hồi chú còn trẻ, một ngày chú đếm được... ba gói. | When I was young, I could count... three packs a day.
+buyer_idle_2 | Một tỷ gói hả? Chắc chú phải mua thêm xe. | A billion packs? I'll need a bigger truck.
+buyer_idle_3 | Thị trường mè đang lên, chú nghe radio nói vậy. | Sesame market's booming. Radio said so.
+buyer_idle_4 | Chú không vội. Chú đứng đây tới gói thứ một tỷ cũng được. | No rush. I'll stand here until pack one billion.
+buyer_idle_5 | Có người hỏi chú mua nhiều mè vậy làm gì. Chú cũng không biết. | Someone asked why I buy so much sesame. I don't know either.
+buyer_idle_6 | Nhớ dán nhãn nghen, khách thích đồ có nhãn. | Don't forget labels. Customers love labels.
+buyer_idle_7 | Mè rơi dưới đất kìa. Thôi, chú không thấy gì hết. | Seeds on the floor. Eh, I didn't see anything.
+buyer_idle_8 | Mè rang thơm quá, chú đói bụng rồi. | That roasting smell... now I'm hungry.
+buyer_milestone | Trời ơi, {0} gói rồi! Để chú ghi sổ. | Wow, {0} packs already! Let me write that down.
+buyer_first_machine | Ủa, có máy rồi hả? Công nghệ về tới xóm mình rồi! | A machine? Technology has finally reached our village!
+buyer_mega | Cái máy gì mà to dữ vậy? Chú hơi sợ. | What IS that thing? I'm a little scared.
+buyer_order_thanks | Xong đơn rồi, tiền thưởng đây con! | Order done! Here's your bonus!
+
+# ---- Đơn hàng ----
+order_first | Chào con! Chú là Tư, chuyên mua mè. Đóng thử chú {0} gói coi. | Hi there! I'm Uncle Tu, sesame buyer. Pack me {0} to start.
+order_three | Được đó! Giờ đóng chú {0} gói nữa nha. | Not bad! Now pack me {0} more.
+order_labels | Khách thành phố thích có nhãn. Dán nhãn {0} gói giùm chú. | City folks love labels. Label {0} packs for me.
+order_perfect | Chú cần {0} gói thật chuẩn: 100 gram, ép kín, có nhãn. | I need {0} perfect packs: 100 grams, sealed, labeled.
+order_hundred | Chú cần tổng cộng {0} gói để đi chợ phiên. | I need {0} packs total for the market fair.
+order_wedding | Đám cưới con gái ông Sáu cần {0} gói hoàn hảo làm quà! | Mr. Sau's daughter is getting married. {0} perfect packs as gifts!
+order_10k | Siêu thị đặt {0} gói. Con chịu nổi không? | The supermarket wants {0} packs. Can you handle it?
+order_mayor | Hội chợ nông sản cần {0} gói hoàn hảo đóng tay để trưng bày. | The farm fair wants {0} perfect hand-made packs for display.
+order_million | Chú mới ký hợp đồng {0} gói. Đừng hỏi chú bán cho ai. | Just signed a contract for {0} packs. Don't ask who's buying.
+order_moon | Có người đặt {0} gói hoàn hảo gửi lên trạm vũ trụ. Chú cũng hoang mang. | Someone wants {0} perfect packs shipped to a space station. I'm confused too.
+order_100m | Đơn hàng {0} gói. Chú phải thuê cả xóm đếm tiền. | An order for {0} packs. I'll need the whole village to count the money.
+order_repeat_1 | Khách quen đặt {0} gói đóng tay, đẹp như hồi đầu nha! | A regular wants {0} hand-made packs, just like the old days!
+order_repeat_2 | Bà Năm nói mè máy không có "hồn". Con đóng tay {0} gói nha. | Mrs. Nam says machine sesame has no soul. Hand-pack {0} for her.
+order_repeat_3 | Tiệm bánh mè đầu ngõ cần {0} gói thật đẹp. | The bakery down the road needs {0} really nice packs.
+order_repeat_4 | Có đoàn khách du lịch muốn xem đóng gói tay. {0} gói nha! | A tour group wants to watch hand-packing. {0} packs, please!
+order_kind_handpacks | Đóng tay {0} gói | Hand-pack {0}
+order_kind_perfectpacks | {0} gói hoàn hảo | {0} perfect packs
+order_kind_labeledpacks | {0} gói có nhãn | {0} labeled packs
+order_kind_totalpacks | Bán tổng {0} gói | Sell {0} packs total
+order_hud | Đơn của chú Tư:\n{0}  ({1}) | Uncle Tu's order:\n{0}  ({1})
+order_done | Xong đơn hàng! Thưởng {0} | Order complete! Bonus {0}
+
+# ---- Đoạn kết ----
+ending_title | MỘT TỶ GÓI MÈ! | ONE BILLION PACKS!
+ending_body | Bạn đã làm được điều không ai nghĩ là cần phải làm.\n\nThời gian chơi: {0}\nGói đóng bằng tay: {1}\nMè rơi vãi: {2} kg\nTổng tiền kiếm được: {3}\n\nChú Tư đã mua hết. Chú vẫn chưa biết bán cho ai.\nCảm ơn bạn đã chơi! | You did something nobody thought needed doing.\n\nPlay time: {0}\nPacks made by hand: {1}\nSeeds spilled: {2} kg\nTotal earned: {3}\n\nUncle Tu bought them all. He still has no idea who to sell them to.\nThanks for playing!
+btn_keep_playing | Chơi tiếp (vì sao không?) | Keep playing (why not?)
