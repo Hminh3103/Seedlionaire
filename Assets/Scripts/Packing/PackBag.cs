@@ -26,6 +26,7 @@ namespace Seedlionaire.Packing
         void Awake()
         {
             Container = GetComponent<SeedContainer>();
+            Container.pourAssist = true;
             if (sealedTop != null) sealedTop.SetActive(false);
             Container.Changed += OnFillChanged;
         }

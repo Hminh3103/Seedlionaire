@@ -30,6 +30,12 @@ namespace Seedlionaire.Packing
         public float rimHeight = 0.2f;
         public Vector2 mouthHalfSize = new(0.07f, 0.03f);
 
+        [Tooltip("Hạt mè rơi gần miệng sẽ được kéo nhẹ vào trong (túi bật, muỗng tắt).")]
+        public bool pourAssist;
+
+        /// <summary>Tâm miệng trong tọa độ thế giới.</summary>
+        public Vector3 MouthCenter => transform.TransformPoint(new Vector3(0f, rimHeight, 0f));
+
         [Header("Múc từ thùng mè")]
         public bool canScoop;
         public float scoopRate = 150f;

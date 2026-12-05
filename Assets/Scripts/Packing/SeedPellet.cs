@@ -57,6 +57,48 @@ namespace Seedlionaire.Packing
             }
         }
 
+        // ---- Phễu vô hình: kéo nhẹ hạt đang rơi về phía miệng túi gần nhất ----
+        public static float AssistRadius = 0.16f;   // m, tính từ mép miệng túi
+        public static float AssistHeight = 0.7f;    // m, phía trên miệng túi
+        public static float AssistStrength = 0.3f;  // 0..1 mỗi bước vật lý
+
+        void FixedUpdate()
+        {
+            if (!active || AssistStrength <= 0f) return;
+            Vector3 v = Body.linearVelocity;
+            if (v.y > 0.5f) return; // còn đang bay lên
+
+            Vector3 p = transform.position;
+            SeedContainer best = null;
+            float bestDist = float.MaxValue;
+            Vector3 bestMouth = default;
+            var list = SeedContainer.All;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var c = list[i];
+                if (!c.pourAssist || !c.open || c.IsFull || c == ignoreReceiver) continue;
+                if (c.transform.up.y < 0.7f) continue; // túi nằm nghiêng thì không hỗ trợ
+                Vector3 mouth = c.MouthCenter;
+                float dy = p.y - mouth.y;
+                if (dy < 0.005f || dy > AssistHeight) continue;
+                float reach = AssistRadius + Mathf.Max(c.mouthHalfSize.x, c.mouthHalfSize.y) * c.transform.lossyScale.x;
+                float d = new Vector2(p.x - mouth.x, p.z - mouth.z).magnitude;
+                if (d > reach || d >= bestDist) continue;
+                best = c; bestDist = d; bestMouth = mouth;
+            }
+            if (best == null) return;
+
+            // Thời gian rơi tới miệng túi, rồi tính vận tốc ngang cần để tới đúng tâm miệng lúc đó.
+            float fallDy = p.y - bestMouth.y;
+            float down = -v.y, g = -Physics.gravity.y;
+            float t = (down + Mathf.Sqrt(Mathf.Max(0f, down * down + 2f * g * fallDy))) / g;
+            t = Mathf.Max(t, 0.05f);
+            Vector3 want = new((bestMouth.x - p.x) / t, v.y, (bestMouth.z - p.z) / t);
+            Vector3 nv = Vector3.Lerp(v, want, AssistStrength);
+            nv.y = v.y;
+            Body.linearVelocity = nv;
+        }
+
         void OnCollisionEnter(Collision c)
         {
             if (!active || c.relativeVelocity.sqrMagnitude < 0.5f || Time.time - lastTick < 0.05f) return;
