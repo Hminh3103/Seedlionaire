@@ -32,6 +32,22 @@ namespace Seedlionaire.EditorTools
             return go;
         }
 
+        /// <summary>
+        /// Vật trang trí nhỏ (cỏ, hoa, sỏi): không đổ bóng, và ẩn hẳn khi ở xa (chiếm dưới cullScreen chiều cao màn hình).
+        /// Đỡ cho card đồ họa rất nhiều vì cảnh có hàng trăm bụi cỏ.
+        /// </summary>
+        public static void MakeSmallDetail(GameObject go, float cullScreen = 0.02f, bool castShadows = false)
+        {
+            if (go == null) return;
+            var rends = go.GetComponentsInChildren<Renderer>();
+            if (!castShadows)
+                foreach (var r in rends) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // Không dùng "??" với component Unity: đối tượng rỗng của Unity không phải null thật.
+            if (!go.TryGetComponent<LODGroup>(out var lod)) lod = go.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(cullScreen, rends) });
+            lod.RecalculateBounds();
+        }
+
         public static bool Has(string relPath) => AssetDatabase.LoadAssetAtPath<GameObject>(Root + relPath) != null;
 
         /// <summary>Một hộp va chạm bao quanh toàn bộ model (đủ cho nhà, đá, xe).</summary>

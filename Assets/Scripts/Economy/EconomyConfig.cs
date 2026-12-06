@@ -25,7 +25,7 @@ namespace Seedlionaire.Economy
 
         [Header("Chỉ để thử game (nhớ trả về 1 trước khi phát hành)")]
         [Tooltip("Nhân giá bán mọi gói (tay và máy). 1 = bình thường.")]
-        public double testPriceMultiplier = 100d;
+        public double testPriceMultiplier = 1d;
 
         [Header("Tự động lưu và vắng mặt")]
         public float autosaveSeconds = 30f;

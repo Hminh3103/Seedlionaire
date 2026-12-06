@@ -302,7 +302,8 @@ namespace Seedlionaire.EditorTools
                 float a = i / 70f * Mathf.PI * 2f + Random.Range(-0.04f, 0.04f);
                 float d = Random.Range(29f, 44f);
                 var p = new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d);
-                ArtLibrary.Place(N + trees[Random.Range(0, trees.Length)] + ".fbx", root, p, Random.Range(0f, 360f), Random.Range(0.9f, 1.3f));
+                // Cây ngoài hàng rào: vẫn đổ bóng nhưng ẩn khi rất xa.
+                ArtLibrary.MakeSmallDetail(ArtLibrary.Place(N + trees[Random.Range(0, trees.Length)] + ".fbx", root, p, Random.Range(0f, 360f), Random.Range(0.9f, 1.3f)), 0.01f, true);
             }
 
             // Vài cây to trong nông trại cho có bóng mát
@@ -334,14 +335,14 @@ namespace Seedlionaire.EditorTools
                 if (!IsClear(x, z, 0.4f)) continue;
                 string m = small[Random.Range(0, small.Length)];
                 float s = m.StartsWith("Flower") ? Random.Range(0.3f, 0.45f) : Random.Range(0.35f, 0.6f);
-                ArtLibrary.Place(N + m + ".fbx", root, new Vector3(x, 0f, z), Random.Range(0f, 360f), s);
+                ArtLibrary.MakeSmallDetail(ArtLibrary.Place(N + m + ".fbx", root, new Vector3(x, 0f, z), Random.Range(0f, 360f), s));
                 placed++;
             }
 
             // Sỏi nhỏ dọc lối đi ra cửa kho
             for (int i = 0; i < 14; i++)
-                ArtLibrary.Place(N + "Pebble_Round_" + Random.Range(1, 4) + ".fbx", root,
-                    new Vector3(Random.Range(2.8f, 5.2f), 0.01f, Random.Range(-7f, -3.4f)), Random.Range(0f, 360f), Random.Range(0.6f, 1f));
+                ArtLibrary.MakeSmallDetail(ArtLibrary.Place(N + "Pebble_Round_" + Random.Range(1, 4) + ".fbx", root,
+                    new Vector3(Random.Range(2.8f, 5.2f), 0.01f, Random.Range(-7f, -3.4f)), Random.Range(0f, 360f), Random.Range(0.6f, 1f)));
 
             Random.state = state;
         }
@@ -373,7 +374,24 @@ namespace Seedlionaire.EditorTools
         {
             var p = new GameObject("SesamePlant");
             var stalks = Empty("Stalks", p.transform, Vector3.zero).transform;
-            if (GeneratedArt.Place("SesamePlant", stalks, Vector3.zero, spinners: false) == null)
+            var plantModel = GeneratedArt.Place("SesamePlant", stalks, Vector3.zero, spinners: false);
+            if (plantModel != null)
+            {
+                // FBX có SesamePlant_LOD0 (đầy đủ) và _LOD1 (giản lược): Unity tự tạo LODGroup.
+                // Đặt ngưỡng: cây chiếm trên 18% chiều cao màn hình mới vẽ bản đầy đủ; bản nhẹ không bao giờ ẩn.
+                var lodGroup = plantModel.GetComponentInChildren<LODGroup>();
+                if (lodGroup != null)
+                {
+                    var lods = lodGroup.GetLODs();
+                    if (lods.Length >= 2)
+                    {
+                        lods[0].screenRelativeTransitionHeight = 0.18f;
+                        for (int i = 1; i < lods.Length; i++) lods[i].screenRelativeTransitionHeight = 0f;
+                        lodGroup.SetLODs(new[] { lods[0], lods[lods.Length - 1] });
+                    }
+                }
+            }
+            else
             {
             for (int i = 0; i < 3; i++)
             {

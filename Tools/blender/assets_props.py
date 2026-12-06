@@ -22,37 +22,116 @@ THUMBS = r"D:/07. Unity/Projects/Seedlionaire/Temp/thumbs"
 
 
 # ======================= Ruộng mè =======================
+def _basis(axis):
+    axis = axis.normalized()
+    ref = Vector((0, 0, 1)) if abs(axis.z) < 0.9 else Vector((1, 0, 0))
+    u = axis.cross(ref).normalized()
+    return u, axis.cross(u).normalized()
+
+
+def _tube(name, pts, radius, material, sides=6, closed=False):
+    """Ống tròn chạy theo dãy điểm (dùng cho sợi dây thừng)."""
+    verts, faces = [], []
+    n = len(pts)
+    for i, p in enumerate(pts):
+        if closed:
+            tan = pts[(i + 1) % n] - pts[(i - 1) % n]
+        else:
+            tan = pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]
+        u, v = _basis(tan)
+        for k in range(sides):
+            a = k * 2 * math.pi / sides
+            verts.append(p + (u * math.cos(a) + v * math.sin(a)) * radius)
+    rows = n if closed else n - 1
+    for i in range(rows):
+        j = (i + 1) % n
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            faces.append((i * sides + k, i * sides + k2, j * sides + k2, j * sides + k))
+    if not closed:
+        faces.append(tuple(range(sides))[::-1])
+        faces.append(tuple((n - 1) * sides + k for k in range(sides)))
+    return K.mesh_obj(name, verts, faces, material)
+
+
+def _rope(name, path, radius, closed=False, twists_per_m=60.0):
+    """Dây thừng xoắn: hai sợi quấn quanh đường path."""
+    length = sum((path[(i + 1) % len(path)] - path[i]).length for i in range(len(path) - (0 if closed else 1)))
+    for strand in (0, 1):
+        pts, dist = [], 0.0
+        for i, p in enumerate(path):
+            if i:
+                dist += (p - path[i - 1]).length
+            n = len(path)
+            tan = (path[(i + 1) % n] - path[(i - 1) % n]) if closed else (path[min(i + 1, n - 1)] - path[max(i - 1, 0)])
+            u, v = _basis(tan)
+            a = dist * twists_per_m * 2 * math.pi / max(length, 1e-6) * length + strand * math.pi
+            pts.append(p + (u * math.cos(a) + v * math.sin(a)) * radius * 0.55)
+        _tube(f"{name}_s{strand}", pts, radius * 0.62, "Rope", sides=5, closed=closed)
+
+
 def sesame_bundle():
-    """Bó mè đã cắt, cao ~0,7 m, gốc ở GIỮA bó (khớp collider trong game)."""
+    """Bó mè đã cắt, cao ~0,7 m, gốc ở GIỮA bó (khớp collider trong game).
+    Ảnh mẫu: D:/04.Other/Image/3D_References/1_RuongMe/SesameBundle.
+    Thân bó chặt ở chỗ buộc rồi xòe ra hai đầu (dáng đồng hồ cát), đầu cắt màu sáng ở dưới,
+    quả mè nhỏ mọc so le dọc nửa trên, dây thừng xoắn có nút và hai đầu dây thòng xuống."""
     rng = random.Random(3)
-    parts = []
-    for i in range(24):
+    TIE_Z = -0.03
+    # 20 thân (trước 30) và ít cạnh hơn: bó mè nhỏ, nhìn gần vẫn đủ dày, mà nhẹ hơn ~3 lần.
+    for i in range(20):
         a = rng.uniform(0, 2 * math.pi)
-        rr = math.sqrt(rng.random()) * 0.075
-        x, y = math.cos(a) * rr, math.sin(a) * rr
-        lean = 0.18 + rr * 2.0
-        h = rng.uniform(0.62, 0.72)
-        # thân xòe ra ở hai đầu, bó lại ở giữa (chỗ buộc dây)
-        top = Vector((x * (1 + lean * 3), y * (1 + lean * 3), h * 0.5))
-        bot = Vector((x * (1 + lean * 1.2), y * (1 + lean * 1.2), -h * 0.5))
-        mid = (top + bot) / 2
-        d = top - bot
-        c = K.cyl(f"st{i}", 0.011, d.length, mid, "Stalk" if i % 3 else "StalkLight", verts=6, bevel=0)
-        c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
-        parts.append(c)
+        rr = math.sqrt(rng.random())
+        r_tie = rr * 0.05
+        r_top = rr * 0.11 + rng.uniform(0.0, 0.025)
+        r_bot = rr * 0.085 + rng.uniform(0.0, 0.01)
+        a_top = a + rng.uniform(-0.15, 0.15)
+        dirxy = lambda ang: Vector((math.cos(ang), math.sin(ang), 0.0))
+        tie = dirxy(a) * r_tie + Vector((0, 0, TIE_Z))
+        top = dirxy(a_top) * r_top + Vector((0, 0, rng.uniform(0.28, 0.37)))
+        bot = dirxy(a) * r_bot + Vector((0, 0, rng.uniform(-0.34, -0.31)))
+        mat_st = "Stalk" if i % 3 else "StalkLight"
+        for tag, p0, p1 in (("lo", bot, tie), ("hi", tie, top)):
+            d = p1 - p0
+            c = K.cyl(f"st{i}{tag}", 0.016, d.length + 0.01, (p0 + p1) / 2, mat_st, verts=5, bevel=0)
+            c.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
         # đầu cắt sáng màu ở dưới
-        parts.append(K.cyl(f"cut{i}", 0.0115, 0.01, bot, "StalkLight", verts=6, bevel=0))
-        # quả mè ở đầu trên
-        for k in range(3):
-            p = top - d.normalized() * (0.03 + k * 0.045)
-            side = Vector((math.cos(a + k * 2.1), math.sin(a + k * 2.1), 0.0)) * 0.018
-            pod = K.cyl(f"pod{i}_{k}", 0.016, 0.065, p + side, "PodGreen" if k == 0 else "Stalk", verts=6, r2=0.004, bevel=0)
-            pod.rotation_euler = (d.normalized() + side * 12).to_track_quat("Z", "Y").to_euler()
-            parts.append(pod)
-    parts.append(K.torus("rope", 0.088, 0.018, (0, 0, -0.02), "Rope", major=16, minor=6))
-    parts.append(K.torus("rope2", 0.09, 0.016, (0, 0, 0.025), "Rope", major=16, minor=6))
-    parts.append(K.sphere("knot", 0.03, (0.09, -0.03, 0.0), "Rope", subdiv=1))
-    parts.append(K.cyl("tail", 0.012, 0.09, (0.11, -0.05, -0.05), "Rope", verts=6, rot=(30, 20, 0)))
+        dl = (tie - bot).normalized()
+        cap = K.cyl(f"cut{i}", 0.0165, 0.008, bot - dl * 0.004, "StalkLight", verts=5, bevel=0)
+        cap.rotation_euler = dl.to_track_quat("Z", "Y").to_euler()
+        # quả mè so le dọc nửa trên thân, chếch ra ngoài ~35°
+        d = (top - tie).normalized()
+        u, v = _basis(d)
+        n_pods = rng.randint(4, 5)
+        for k in range(n_pods):
+            t = 0.42 + 0.55 * k / max(n_pods - 1, 1)
+            ang = a + k * 2.4 + rng.uniform(-0.3, 0.3)
+            out = u * math.cos(ang) + v * math.sin(ang)
+            pd = (d * math.cos(math.radians(35)) + out * math.sin(math.radians(35))).normalized()
+            base = tie + (top - tie) * t + out * 0.01
+            L = 0.042 - 0.01 * k / max(n_pods - 1, 1)
+            pod = K.cyl(f"pod{i}_{k}", 0.013, L, base + pd * (L / 2), "Stalk" if k % 2 else "StalkLight",
+                        verts=4, r2=0.003, bevel=0)
+            pod.rotation_euler = pd.to_track_quat("Z", "Y").to_euler()
+        # nụ nhỏ ở đỉnh thân
+        tip = K.cyl(f"tip{i}", 0.009, 0.03, top + d * 0.012, "StalkLight", verts=4, r2=0.002, bevel=0)
+        tip.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
+
+    # dây thừng xoắn quấn hai vòng sát nhau quanh chỗ buộc
+    R, rr = 0.068, 0.02
+    for j, dz in enumerate((-0.016, 0.016)):
+        ring_pts = [Vector((math.cos(t) * R, math.sin(t) * R, TIE_Z + dz))
+                    for t in (k * 2 * math.pi / 28 for k in range(28))]
+        _rope(f"rope{j}", ring_pts, rr, closed=True, twists_per_m=9 + j)
+    # nút thắt + hai đầu dây thòng xuống
+    knot_c = Vector((R + 0.01, -0.02, TIE_Z))
+    K.sphere("knot", 0.026, knot_c, "Rope", subdiv=1, scale=(1.0, 1.2, 1.1))
+    knot_loop = [knot_c + Vector((0.012 * math.cos(t), 0.02 * math.sin(t) * 0.0 + 0.016 * math.sin(t), 0.018 * math.sin(t)))
+                 for t in (k * 2 * math.pi / 10 for k in range(10))]
+    _rope("knotloop", knot_loop, 0.015, closed=True, twists_per_m=3)
+    for j, (dx, dy) in enumerate(((0.035, -0.02), (0.02, -0.045))):
+        tail = [knot_c + Vector((dx * s, dy * s, -0.11 * s * (0.8 + 0.2 * j) + 0.02 * s * s)) for s in (x / 8 for x in range(9))]
+        _rope(f"tail{j}", tail, 0.017, twists_per_m=2.5)
+        K.sphere(f"tailend{j}", 0.011, tail[-1], "StalkLight", subdiv=1)
     K.finalize("SesameBundle")
 
 

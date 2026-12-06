@@ -18,7 +18,7 @@ MonoBehaviour:
   gramsTolerance: 30
   labelBonus: 1.25
   perfectBonus: 1.5
-  testPriceMultiplier: 100
+  testPriceMultiplier: 1
   autosaveSeconds: 30
   offlineCapHours: 8
   offlineEfficiency: 0.5

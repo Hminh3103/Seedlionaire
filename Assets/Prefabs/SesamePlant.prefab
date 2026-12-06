@@ -156,6 +156,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: SesamePlant
       objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: 7ebd9ace6c93e914c8a0d151f5075533, type: 3}
+      propertyPath: m_LODs.Array.data[0].screenRelativeHeight
+      value: 0.18
+      objectReference: {fileID: 0}
+    - target: {fileID: 4742473837712756890, guid: 7ebd9ace6c93e914c8a0d151f5075533, type: 3}
+      propertyPath: m_LODs.Array.data[1].screenRelativeHeight
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

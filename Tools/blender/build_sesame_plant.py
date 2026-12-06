@@ -4,9 +4,10 @@ Dựng model cây mè low-poly trong Blender rồi xuất FBX cho Unity.
 Chạy trong Blender (Scripting tab, hoặc qua BlenderMCP execute_code):
     exec(open(r"D:/07. Unity/Projects/Seedlionaire/Tools/blender/build_sesame_plant.py", encoding="utf-8").read())
 
-Thiết kế theo ảnh mẫu Gemini: 3 thân từ một gốc, quả mè lục giác vót nhọn hai đầu
-(vàng ở dưới, xanh nhạt ở trên), lá bầu dục, chùm hoa chuông trắng hồng trên ngọn.
-Khác ảnh mẫu: quả mọc xoắn quanh thân (không dẹt một mặt) để nhìn từ mọi phía đều đẹp.
+Thiết kế theo ảnh mẫu (D:/04.Other/Image/3D_References/1_RuongMe/SesamePlant): 3 thân từ một gốc,
+quả mè lục giác mập, vót nhọn hai đầu, xếp dày thành hàng ôm sát thân (vàng ở dưới, xanh chanh ở trên),
+ít lá nhưng lá bầu dục to, chùm hoa chuông trắng viền hồng chúc ra ngoài trên ngọn, nụ xanh ở đỉnh.
+Khác ảnh mẫu: quả mọc chéo chữ thập (mỗi tầng xoay 90°) để nhìn từ mọi phía đều thấy hai hàng quả.
 
 Kích thước thật: cao ~1,1 m. Gốc toạ độ ở chân cây.
 """
@@ -20,17 +21,19 @@ from mathutils import Matrix, Vector
 OUT_FBX = r"D:/07. Unity/Projects/Seedlionaire/Assets/Art/Generated/SesamePlant/SesamePlant.fbx"
 SEED = 7
 EXPORT = True
+# Bản nhẹ cho cây ở xa: giữ lại tỉ lệ này số tam giác (Unity tự đổi qua lại nhờ tên _LOD0/_LOD1).
+LOD1_RATIO = 0.35
 
 # ---------------- Màu (sRGB, chỉnh ở đây) ----------------
 COLORS = {
-    "Stem": (0.36, 0.62, 0.24),
-    "Leaf": (0.33, 0.62, 0.22),
-    "PodGold": (0.86, 0.62, 0.30),
-    "PodYellow": (0.85, 0.72, 0.40),
-    "PodLime": (0.76, 0.80, 0.48),
-    "PodGreen": (0.66, 0.80, 0.50),
-    "Flower": (0.97, 0.92, 0.95),
-    "FlowerTip": (0.97, 0.78, 0.89),
+    "Stem": (0.38, 0.66, 0.26),
+    "Leaf": (0.37, 0.68, 0.25),
+    "PodGold": (0.95, 0.77, 0.42),
+    "PodYellow": (0.93, 0.83, 0.52),
+    "PodLime": (0.86, 0.89, 0.60),
+    "PodGreen": (0.78, 0.90, 0.60),
+    "Flower": (0.98, 0.96, 0.97),
+    "FlowerTip": (0.98, 0.82, 0.92),
 }
 MAT_ORDER = list(COLORS.keys())
 
@@ -113,11 +116,13 @@ def add_pod(b, base, direction, length, radius, mat):
     b.rings([r1, r2], mat, cap_start=base, cap_end=base + d * length)
 
 
-def add_leaf(b, base, direction, side, length, width):
-    """Lá bầu dục phẳng, gấp nhẹ ở gân giữa, rủ xuống ở đầu lá. Vẽ hai mặt."""
+def add_leaf(b, base, direction, side, length, width, roll=0.0):
+    """Lá bầu dục phẳng, gấp nhẹ ở gân giữa, rủ xuống ở đầu lá. Vẽ hai mặt.
+    roll (radian): xoay lá quanh gân giữa để mặt lá nghiêng về phía người nhìn."""
     d = direction.normalized()
     s = side.normalized()
     up = d.cross(s).normalized()
+    s, up = (s * math.cos(roll) + up * math.sin(roll)).normalized(), (up * math.cos(roll) - s * math.sin(roll)).normalized()
     prof = [(0.0, 0.0), (0.18, 0.55), (0.45, 1.0), (0.72, 0.8), (0.9, 0.38), (1.0, 0.0)]
     mid, left, right = [], [], []
     for t, w in prof:
@@ -131,17 +136,31 @@ def add_leaf(b, base, direction, side, length, width):
         b.poly([mid[i], mid[i + 1], right[i + 1], right[i]], "Leaf", double=True)
 
 
-def add_flower(b, base, direction):
-    """Hoa chuông: phễu 5 cạnh mở rộng ra, miệng màu hồng nhạt."""
+def lobed_ring(center, axis, r_out, r_in, lobes, phase=0.0):
+    """Vòng răng cưa: xen kẽ bán kính ngoài/trong, tạo cánh hoa ở miệng chuông."""
+    u, v = basis(axis)
+    pts = []
+    for i in range(lobes * 2):
+        a = phase + i * math.pi / lobes
+        r = r_out if i % 2 == 0 else r_in
+        pts.append(center + (u * math.cos(a) + v * math.sin(a)) * r)
+    return pts
+
+
+def add_flower(b, base, direction, scale=1.0):
+    """Hoa chuông dài: ống trắng thắt ở cuống, loe ra thành 5 cánh viền hồng."""
     d = direction.normalized()
-    L = 0.06
-    r0 = ring(base, d, 0.008, 5)
-    r1 = ring(base + d * (L * 0.6), d, 0.016, 5)
-    r2 = ring(base + d * L, d, 0.027, 5)
-    b.rings([r0, r1, r2], "Flower", cap_start=base - d * 0.004)
-    # mặt trong miệng hoa (nhìn vào thấy hồng)
-    inner = ring(base + d * (L * 0.85), d, 0.02, 5)
-    b.poly(inner, "FlowerTip", double=True)
+    L = 0.075 * scale
+    # Ống hoa 5 cạnh (một đoạn), miệng loe 5 cánh. Bỏ vòng giữa và mặt trong cho nhẹ (hoa rất nhỏ, nhìn không khác).
+    r0 = ring(base, d, 0.007 * scale, 5)
+    r2 = ring(base + d * (L * 0.78), d, 0.019 * scale, 5)
+    b.rings([r0, r2], "Flower", cap_start=base - d * 0.004)
+    # 10 điểm nằm đúng trên cạnh ngũ giác r2 (đỉnh + trung điểm) để nối kín với miệng 10 điểm
+    r2b = []
+    for i in range(5):
+        r2b += [r2[i], (r2[i] + r2[(i + 1) % 5]) * 0.5]
+    mouth = lobed_ring(base + d * L, d, 0.032 * scale, 0.022 * scale, 5)
+    b.rings([r2b, mouth], "FlowerTip")
 
 
 def stalk_point(p0, lean, height, curve, t):
@@ -152,13 +171,13 @@ def stalk_point(p0, lean, height, curve, t):
 
 def add_stalk(b, rng, lean_dir, height, curve, phase):
     p0 = Vector((0, 0, 0))
-    segs = 8
+    segs = 5
     pts = [stalk_point(p0, lean_dir, height, curve, i / segs) for i in range(segs + 1)]
     rings_ = []
     for i, p in enumerate(pts):
         t = i / segs
         axis = (pts[min(i + 1, segs)] - pts[max(i - 1, 0)]).normalized()
-        rings_.append(ring(p, axis, 0.017 * (1.0 - 0.5 * t), 6, 0.2))
+        rings_.append(ring(p, axis, 0.021 * (1.0 - 0.5 * t), 6, 0.2))
     b.rings(rings_, "Stem", cap_end=pts[-1] + Vector((0, 0, 0.01)))
 
     def at(t):
@@ -167,51 +186,61 @@ def add_stalk(b, rng, lean_dir, height, curve, phase):
                stalk_point(p0, lean_dir, height, curve, max(t - 0.01, 0))).normalized()
         return p, tan
 
-    # Quả mè: từng cặp đối nhau, mỗi tầng xoay ~90° (mọc xoắn), chếch lên ~28°
-    t = 0.2
+    # Quả mè: từng cặp đối nhau, tầng sau xoay đúng 90° (chéo chữ thập -> 4 hàng quả thẳng),
+    # chếch lên ~24° nên ôm sát thân, xếp dày như ảnh mẫu
+    t = 0.17
     tier = 0
-    while t < 0.9:
+    while t < 0.86:
         p, tan = at(t)
         u, v = basis(tan)
-        ang = phase + tier * (math.pi / 2 + 0.25)
+        ang = phase + tier * (math.pi / 2) + rng.uniform(-0.12, 0.12)
         for k in (0, 1):
             a = ang + k * math.pi
             out = (u * math.cos(a) + v * math.sin(a))
-            dirv = (tan * math.cos(math.radians(28)) + out * math.sin(math.radians(28))).normalized()
-            length = 0.105 - 0.035 * t + rng.uniform(-0.006, 0.006)
-            mat = "PodGold" if t < 0.42 else "PodYellow" if t < 0.56 else "PodLime" if t < 0.72 else "PodGreen"
-            add_pod(b, p + out * 0.012, dirv, length, 0.021 - 0.006 * t, mat)
-        t += 0.058 + rng.uniform(-0.006, 0.006)
+            tilt = math.radians(24 + rng.uniform(-4, 4))
+            dirv = (tan * math.cos(tilt) + out * math.sin(tilt)).normalized()
+            length = 0.112 - 0.04 * t + rng.uniform(-0.006, 0.006)
+            mat = "PodGold" if t < 0.4 else "PodYellow" if t < 0.55 else "PodLime" if t < 0.7 else "PodGreen"
+            add_pod(b, p + out * 0.016, dirv, length, 0.026 - 0.009 * t, mat)
+        t += 0.048 + rng.uniform(-0.004, 0.004)
         tier += 1
 
-    # Lá: so le hai bên, to ở giữa thân, nhỏ dần lên ngọn
-    for i, lt in enumerate((0.38, 0.52, 0.66, 0.8, 0.91)):
+    # Lá: ít mà to, bầu dục, xòe gần ngang ra ngoài, so le hai bên
+    for i, lt in enumerate((0.36, 0.55, 0.74)):
         p, tan = at(lt)
         u, v = basis(tan)
-        a = phase + 0.6 + i * 2.3
+        a = phase + 0.8 + i * 2.5
         out = (u * math.cos(a) + v * math.sin(a))
-        dirv = (tan * 0.65 + out * 0.8).normalized()
+        dirv = (tan * 0.6 + out * 0.9).normalized()
         side = tan.cross(out)
-        size = 1.0 - 0.45 * (lt - 0.38) / 0.53
-        add_leaf(b, p, dirv, side, 0.21 * size, 0.11 * size)
+        size = 1.0 - 0.3 * i / 2
+        add_leaf(b, p + out * 0.01, dirv, side, 0.25 * size, 0.15 * size, roll=0.8 if i % 2 else -0.8)
 
-    # Chùm hoa trên ngọn: 5 bông chúc xuống chéo ra ngoài + nụ ở đỉnh
+    # Chùm hoa trên ngọn: hai tầng hoa chuông chúc chéo ra ngoài, trên cùng là nụ xanh
+    for tier_t, n, sc, down in ((0.9, 4, 0.9, 0.6), (0.96, 3, 0.8, 0.35)):
+        p, tan = at(tier_t)
+        u, v = basis(tan)
+        for k in range(n):
+            a = phase + k * 2 * math.pi / n + tier_t * 3.0
+            out = (u * math.cos(a) + v * math.sin(a))
+            dirv = (out * 0.85 + tan * (0.25 - down)).normalized()
+            add_flower(b, p + out * 0.01, dirv, sc)
     p, tan = at(1.0)
     u, v = basis(tan)
-    for k in range(5):
-        a = phase + k * 2 * math.pi / 5
+    for k in range(3):
+        a = phase + k * 2 * math.pi / 3
         out = (u * math.cos(a) + v * math.sin(a))
-        dirv = (out * 0.8 + tan * 0.1).normalized()
-        add_flower(b, p - tan * (0.01 + 0.012 * (k % 2)), dirv)
+        add_pod(b, p - tan * 0.01, (tan + out * 0.45).normalized(), 0.04, 0.009, "PodGreen")
     add_pod(b, p, tan, 0.035, 0.008, "PodGreen")
 
 
 def build():
     rng = random.Random(SEED)
     # dọn đối tượng cũ
-    old = bpy.data.objects.get("SesamePlant")
-    if old:
-        bpy.data.objects.remove(old, do_unlink=True)
+    for n in ("SesamePlant", "SesamePlant_LOD0", "SesamePlant_LOD1"):
+        old = bpy.data.objects.get(n)
+        if old:
+            bpy.data.objects.remove(old, do_unlink=True)
 
     b = Builder()
     # thân giữa cao nhất, hai thân bên nghiêng ra hai phía (xếp thành tam giác khi nhìn từ trên)
@@ -228,7 +257,7 @@ def build():
         mesh.materials.append(get_material(name))
     for poly in mesh.polygons:
         poly.use_smooth = False  # khối phẳng, kiểu low-poly
-    obj = bpy.data.objects.new("SesamePlant", mesh)
+    obj = bpy.data.objects.new("SesamePlant_LOD0", mesh)
     bpy.context.scene.collection.objects.link(obj)
 
     # xoá khối mặc định của cảnh mới
@@ -238,14 +267,36 @@ def build():
             bpy.data.objects.remove(o, do_unlink=True)
 
     tris = sum(len(p.vertices) - 2 for p in mesh.polygons)
-    print(f"SesamePlant: {len(mesh.vertices)} verts, {tris} tris, size {tuple(round(x, 3) for x in obj.dimensions)}")
-    return obj
+    print(f"SesamePlant LOD0: {len(mesh.vertices)} verts, {tris} tris, size {tuple(round(x, 3) for x in obj.dimensions)}")
+    return obj, build_lod1(obj)
 
 
-def export(obj):
+def build_lod1(src):
+    """Bản giản lược (Decimate) cho cây ở xa."""
+    lod = src.copy()
+    lod.data = src.data.copy()
+    lod.name = "SesamePlant_LOD1"
+    lod.data.name = "SesamePlant_LOD1"
+    bpy.context.scene.collection.objects.link(lod)
+    mod = lod.modifiers.new("Decimate", "DECIMATE")
+    mod.decimate_type = "COLLAPSE"
+    mod.ratio = LOD1_RATIO
     bpy.ops.object.select_all(action="DESELECT")
-    obj.select_set(True)
-    bpy.context.view_layer.objects.active = obj
+    lod.select_set(True)
+    bpy.context.view_layer.objects.active = lod
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    for poly in lod.data.polygons:
+        poly.use_smooth = False
+    tris = sum(len(p.vertices) - 2 for p in lod.data.polygons)
+    print(f"SesamePlant LOD1: {tris} tris")
+    return lod
+
+
+def export(objs):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objs:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.export_scene.fbx(
         filepath=OUT_FBX,
         use_selection=True,
