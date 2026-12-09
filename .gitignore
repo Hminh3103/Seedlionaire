@@ -40,3 +40,7 @@ crashlytics-build.properties
 Thumbs.db
 Desktop.ini
 /[Aa]ssets/Screenshots*
+
+# Python
+__pycache__/
+*.pyc
