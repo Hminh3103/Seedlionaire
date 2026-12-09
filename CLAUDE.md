@@ -40,6 +40,7 @@ Việc cần làm:
 - Mở `Assets/Scenes/Farm.unity`, bấm Play, chơi từ đầu.
 - Cổng 2: chơi tiếp tới khi tự động hóa. Có chỗ nào kẹt, phải chờ quá lâu, hay chán không? Số liệu cân bằng sửa trong `Tools/balance.json`, chạy `python Tools/balance_sim.py`, rồi bấm menu "Seedlionaire/Apply Balance JSON".
 - Cảnh được dựng bằng code: sửa xong builder thì bấm "Seedlionaire/Build Farm Scene" (và "Build Packing Prototype Scene").
+- Bản chơi thử trên itch.io: menu "Seedlionaire/Release/Build Windows (itch.io)" (`Assets/Scripts/Editor/ReleaseBuilder.cs`) build ra `Builds/Windows/` và nén thành `Builds/Seedlionaire-[phiên bản]-windows.zip`. Nhớ tăng phiên bản ở Project Settings → Player trước mỗi lần đăng. Tên công ty "Seedlionaire Team" quyết định chỗ lưu file save: phát hành rồi thì không đổi nữa.
 
 Sau khi qua Cổng 2: giai đoạn 5, lên Steam (tài khoản Steamworks, trang cửa hàng, bản build Windows, thay font và có thể thêm model Kenney/Quaternius).
 
