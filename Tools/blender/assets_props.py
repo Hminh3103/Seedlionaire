@@ -438,6 +438,122 @@ def small_scoop():
     K.finalize("Scoop")
 
 
+# ======================= Muôi + túi mè (khớp kích thước vật lý trong game) =======================
+def _rrect(hx, hy, r, n=5):
+    """Đường viền hình chữ nhật bo góc (nửa rộng hx, nửa sâu hy, bán kính góc r), ngược chiều kim đồng hồ."""
+    pts = []
+    for cx, cy, a0 in ((hx - r, hy - r, 0), (-hx + r, hy - r, 90), (-hx + r, -hy + r, 180), (hx - r, -hy + r, 270)):
+        for i in range(n + 1):
+            a = math.radians(a0 + 90 * i / n)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def _open_shell(name, rings, material, thickness, bevel_rim=True):
+    """Vỏ mở miệng trên: rings = [(z, hx, hy, r), ...] từ đáy lên; đáy kín. Dày 'thickness' vào trong."""
+    prof = [_rrect(hx, hy, r) for (_, hx, hy, r) in rings]
+    n = len(prof[0])
+    verts, faces = [], []
+    for k, (z, *_rest) in enumerate(rings):
+        for (x, y) in prof[k]:
+            verts.append((x, y, z))
+    for k in range(len(rings) - 1):
+        a, b = k * n, (k + 1) * n
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append((a + i, a + j, b + j, b + i))
+    faces.append(tuple(reversed(range(n))))  # đáy
+    o = K.mesh_obj(name, verts, faces, material)
+    sol = o.modifiers.new("Solid", "SOLIDIFY")
+    sol.thickness = thickness
+    sol.offset = -1
+    if bevel_rim:
+        bv = o.modifiers.new("Bevel", "BEVEL")
+        bv.width = thickness * 0.45
+        bv.segments = 2
+        bv.limit_method = "ANGLE"
+    return o
+
+
+def _bag_half(f, W=0.16, D=0.08):
+    """Nửa rộng/nửa sâu của túi ở độ cao tương đối f (0 đáy, 1 miệng): đáy hơi thu, giữa phồng, trên dẹt dần."""
+    bulge = 1 + 0.04 * math.sin(math.pi * min(1.0, f * 1.1))
+    hx = W / 2 * (0.96 if f == 0 else bulge)
+    hy = D / 2 * (0.92 if f == 0 else bulge * (1 - 0.4 * max(0.0, f - 0.72)))
+    return hx, hy
+
+
+def sesame_bag():
+    """Túi mè đứng 0,16 (X) x 0,08 (Y) x 0,22 m, miệng mở, hơi phồng ở giữa. Gốc ở giữa đáy.
+    Mặt trước (-Y) để trống cho nhãn; mặt sau có ô cửa sổ thấy hạt mè."""
+    import bmesh
+    import bpy
+    H, t = 0.22, 0.003
+    rings = []
+    for k in range(12):
+        f = k / 11
+        hx, hy = _bag_half(f)
+        rings.append((H * f, hx, hy, 0.02 if k else 0.016))
+    _open_shell("pouch", rings, "Yellow", t, bevel_rim=False)
+    # mép miệng cuộn nhẹ
+    hx, hy = _bag_half(1.0)
+    _tube("lip", [Vector((x, y, H)) for (x, y) in _rrect(hx - 0.001, hy - 0.001, 0.02, n=6)], 0.0022, "Yellow", sides=6, closed=True)
+    # băng in đỏ mảnh, dán sát thân
+    for nm, f, th in (("band", 0.8, 0.008), ("band2", 0.745, 0.003)):
+        hx, hy = _bag_half(f)
+        _open_shell(nm, [(H * f - th / 2, hx + 0.0006, hy + 0.0006, 0.0203), (H * f + th / 2, hx + 0.0006, hy + 0.0006, 0.0203)],
+                    "Red", 0.001, bevel_rim=False)
+        o = bpy.data.objects[nm]
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[fc for fc in bm.faces if abs(fc.normal.z) > 0.9], context="FACES")
+        bm.to_mesh(o.data); bm.free()
+    # đường gấp đáy (gusset) ở hai mặt
+    for sy in (-1, 1):
+        hx, hy = _bag_half(0.06)
+        K.box(f"fold{sy}", (hx * 2 - 0.03, 0.0012, 0.0025), (0, sy * (hy + 0.0004), H * 0.06), "OrangeDark", bevel=0)
+    # mặt sau: ô cửa sổ trong (màu mè) có vài hạt in
+    hx, hy = _bag_half(0.45)
+    K.box("window", (0.085, 0.0015, 0.06), (0, hy + 0.0005, H * 0.45), "Seeds", bevel=0.0007)
+    random.seed(7)
+    for i in range(16):
+        x = random.uniform(-0.036, 0.036)
+        z = H * 0.45 + random.uniform(-0.024, 0.024)
+        K.sphere(f"dot{i}", 0.0045, (x, hy + 0.0016, z), "Roasted", subdiv=1, scale=(1, 0.3, 0.55))
+    K.finalize("SesameBag")
+
+
+def sesame_bag_seal():
+    """Miệng túi đã ép: nắp che miệng + mép ép răng cưa màu đỏ. Gốc trùng gốc túi (giữa đáy)."""
+    W, H = 0.16, 0.22
+    hx, hy = _bag_half(1.0)
+    K.box("lid", (hx * 2 - 0.006, hy * 2 - 0.006, 0.005), (0, 0, H - 0.003), "Yellow", bevel=0.002)
+    K.box("pinch", (W + 0.006, 0.016, 0.026), (0, 0, H + 0.01), "Yellow", bevel=0.004)
+    K.box("crimp", (W + 0.01, 0.02, 0.014), (0, 0, H + 0.012), "Red", bevel=0.002)
+    n = 26
+    for sy in (-1, 1):
+        for i in range(n):
+            x = -W / 2 - 0.004 + (W + 0.008) * (i + 0.5) / n
+            K.box(f"ridge{sy}_{i}", (0.0022, 0.0016, 0.012), (x, sy * 0.0102, H + 0.012), "OrangeDark", bevel=0)
+    K.finalize("SesameBagSeal")
+
+
+def bag_stack():
+    """Chồng túi rỗng gấp đôi để trên bàn, đáy 0,2 x 0,12 m, cao ~0,08 m. Gốc ở giữa đáy."""
+    random.seed(11)
+    n, th = 8, 0.0095
+    for i in range(n):
+        z = th * i + th / 2
+        dx, dy, rz = random.uniform(-0.006, 0.006), random.uniform(-0.005, 0.005), random.uniform(-4, 4)
+        K.box(f"pouch{i}", (0.185, 0.11, th * 0.92), (dx, dy, z), "Yellow", bevel=0.003, rot=(0, 0, rz))
+        K.box(f"stripe{i}", (0.186, 0.012, th * 0.94), (dx, dy + 0.03, z), "Red", bevel=0.001, rot=(0, 0, rz))
+    # túi trên cùng: có ô cửa sổ và hạt mè in
+    top = th * n
+    K.box("window", (0.07, 0.045, 0.001), (0, -0.012, top + 0.0003), "Seeds", bevel=0.0004)
+    for i in range(9):
+        x, y = random.uniform(-0.028, 0.028), -0.012 + random.uniform(-0.016, 0.016)
+        K.sphere(f"dot{i}", 0.004, (x, y, top + 0.0011), "Roasted", subdiv=1, scale=(1, 0.55, 0.3))
+    K.finalize("BagStack")
+
 BUILDERS = {
     "SesameBundle": sesame_bundle,
     "ThreshTub": thresh_tub,
@@ -453,6 +569,9 @@ BUILDERS = {
     "DeliveryCrate": delivery_crate,
     "HeatSealer": heat_sealer,
     "Scoop": small_scoop,
+    "SesameBag": sesame_bag,
+    "SesameBagSeal": sesame_bag_seal,
+    "BagStack": bag_stack,
 }
 
 if __name__ == "__main__":

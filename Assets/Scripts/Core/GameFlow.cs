@@ -145,6 +145,12 @@ namespace Seedlionaire.Core
             lang.GetComponent<RectTransform>().Place(new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, y), new Vector2(400, 76));
             lang.Label().gameObject.AddComponent<LocalizedText>().Set("btn_language");
             lang.GetComponent<Image>().color = UIFactory.Green;
+            y -= 100;
+
+            var guide = UIFactory.NewButton("Guide", titleRoot, "", () => GuideScreen.Show(), 32);
+            guide.GetComponent<RectTransform>().Place(new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(0, y), new Vector2(400, 76));
+            guide.Label().gameObject.AddComponent<LocalizedText>().Set("btn_guide");
+            guide.GetComponent<Image>().color = new Color(0.4f, 0.6f, 0.8f);
 
             var controls = UIFactory.NewText("Controls", titleRoot, 28, new Color(0.35f, 0.22f, 0.1f));
             controls.rectTransform.Place(new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(.5f, 0), new Vector2(0, 40), new Vector2(1700, 140));
@@ -168,7 +174,8 @@ namespace Seedlionaire.Core
                 PlayerFocus.Pop();
             }
             Begin(save);
-            if (fresh) Toasts.Show(Loc.Get("tutorial_start"), 9f);
+            // Game mới: mở hướng dẫn, đóng lại thì nhắc mẹo ngắn.
+            if (fresh) GuideScreen.Show(() => Toasts.Show(Loc.Get("tutorial_start"), 9f));
         }
 
         // ---- Thông báo, đoạn kết ----

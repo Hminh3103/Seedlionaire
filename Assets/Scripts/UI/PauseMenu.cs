@@ -32,6 +32,8 @@ namespace Seedlionaire.UI
         {
             if (SuppressThisFrame) { SuppressThisFrame = false; return; }
             if (commands == null || !commands.PausePressed) return;
+            // Esc khi đang xem hướng dẫn thì chỉ đóng hướng dẫn.
+            if (GuideScreen.IsOpen) { GuideScreen.Close(); return; }
             if (open) Close();
             else if (!PlayerFocus.InMenu) Open();
         }
@@ -64,7 +66,7 @@ namespace Seedlionaire.UI
             dim.raycastTarget = true;
 
             var panel = UIFactory.NewImage("Panel", root, UIFactory.Panel, UIFactory.Rounded);
-            panel.rectTransform.Place(new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(720, 820));
+            panel.rectTransform.Place(new Vector2(.5f, .5f), new Vector2(.5f, .5f), new Vector2(.5f, .5f), Vector2.zero, new Vector2(720, 910));
             var col = panel.gameObject.AddComponent<VerticalLayoutGroup>();
             col.padding = new RectOffset(50, 50, 40, 40);
             col.spacing = 18;
@@ -99,6 +101,10 @@ namespace Seedlionaire.UI
                 PlayerPrefs.SetFloat("sfx_volume", v);
                 RefreshLabels();
             });
+
+            var guideBtn = UIFactory.NewButton("Guide", panel.transform, "", () => GuideScreen.Show(), 30);
+            Sized(guideBtn, "btn_guide");
+            guideBtn.GetComponent<Image>().color = new Color(0.4f, 0.6f, 0.8f);
 
             var shakeBtn = UIFactory.NewButton("Shake", panel.transform, "", ToggleShake, 28);
             shakeBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(0, 66);

@@ -68,7 +68,8 @@ namespace Seedlionaire.Packing
             if (commands.ThrowPressed) { Drop(viewCamera.forward * throwSpeed); return; }
 
             holdDistance = Mathf.Clamp(holdDistance + commands.HoldDistanceDelta, minHoldDistance, maxHoldDistance);
-            float targetTilt = commands.TiltHeld ? maxTilt : 0f;
+            float limit = held.maxTilt > 0f ? held.maxTilt : maxTilt;
+            float targetTilt = commands.TiltHeld ? limit : 0f;
             tilt = Mathf.MoveTowards(tilt, targetTilt, tiltSpeed * Time.deltaTime);
         }
 
@@ -118,7 +119,9 @@ namespace Seedlionaire.Packing
             Quaternion yaw = Quaternion.Euler(0f, viewCamera.eulerAngles.y, 0f);
             Vector3 fwd = Vector3.ProjectOnPlane(rb.rotation * Vector3.forward, Vector3.up);
             if (fwd.sqrMagnitude < 1e-4f) fwd = yaw * Vector3.forward;
-            heldRotationOffset = Quaternion.Inverse(yaw) * Quaternion.LookRotation(fwd.normalized, Vector3.up);
+            heldRotationOffset = target.alignToView
+                ? Quaternion.identity
+                : Quaternion.Inverse(yaw) * Quaternion.LookRotation(fwd.normalized, Vector3.up);
             savedAngularDamping = rb.angularDamping;
             rb.angularDamping = 5f;
             rb.interpolation = RigidbodyInterpolation.Interpolate; // cầm trên tay không bị giật hình

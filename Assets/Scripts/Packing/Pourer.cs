@@ -34,7 +34,7 @@ namespace Seedlionaire.Packing
             IsPouring = false;
             if (!container.open || container.Grams <= 0.01f || SeedPelletPool.Instance == null) return;
 
-            float tilt = container.TiltAngle;
+            float tilt = container.PourAngle;
             float threshold = Mathf.Lerp(emptyThreshold, fullThreshold, container.FillRatio);
             if (tilt < threshold) return;
 
@@ -64,6 +64,14 @@ namespace Seedlionaire.Packing
         /// <summary>Điểm mép miệng thấp nhất (nơi hạt chảy ra) và hướng chảy ra ngoài.</summary>
         Vector3 LipPoint(out Vector3 outwardWorld)
         {
+            if (container.mouthKind == SeedContainer.MouthKind.Front)
+            {
+                // Muỗng máng: mè trượt ra ở mũi, theo hướng mũi đang chĩa và rơi xuống.
+                Vector3 fwd = transform.forward;
+                outwardWorld = (Vector3.ProjectOnPlane(fwd, Vector3.up).normalized * 0.6f + Vector3.down * 0.4f).normalized;
+                if (float.IsNaN(outwardWorld.x)) outwardWorld = Vector3.down;
+                return transform.TransformPoint(container.spoutLocal);
+            }
             Vector3 down = Vector3.ProjectOnPlane(Vector3.down, transform.up);
             if (down.sqrMagnitude < 1e-6f) down = transform.forward;
             down.Normalize();

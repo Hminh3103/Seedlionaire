@@ -53,7 +53,110 @@ btn_new_game | Chơi lại từ đầu | New game
 btn_language | Ngôn ngữ: Tiếng Việt | Language: English
 btn_ok | OK | OK
 controls_help | WASD: đi · Chuột: nhìn · Chuột trái: cầm · Chuột phải: nghiêng để đổ · E: dùng · Tab: nâng cấp · Esc: tạm dừng | WASD: walk · Mouse: look · Left click: grab · Right click: tilt to pour · E: use · Tab: upgrades · Esc: pause
-tutorial_start | Mẹo: múc mè ở thùng xám, giữ chuột phải để đổ vào túi vàng cho đủ 100g, đặt túi vào máy ép đỏ, bấm E, dán nhãn rồi thả vào thùng xanh. Hết mè thì ra ruộng cắt cây! | Tip: scoop seeds from the grey bin, hold right click to pour into a yellow bag until it's 100g, put it in the red sealer, press E, add a label, then drop it in the green crate. Out of seeds? Go cut sesame in the field!
+tutorial_start | Mẹo: cầm muỗng, chạm mũi vào mè trong thùng gỗ để xúc, giữ chuột phải để đổ vào túi vàng cho đủ 100g, ép túi ở máy ép (E), dán nhãn rồi thả vào thùng xanh. Quên cách chơi? Esc → Hướng dẫn. | Tip: grab the scoop, push its tip into the wooden seed bin, hold right click to pour into a yellow bag until it's 100g, seal it at the sealer (E), add a label, then drop it in the green crate. Forgot how? Esc → How to play.
+btn_guide | Hướng dẫn | How to play
+guide_header | HƯỚNG DẪN | HOW TO PLAY
+guide_prev | ◀ Trước | ◀ Back
+guide_next | Tiếp ▶ | Next ▶
+guide_done | Vào chơi! | Let's go!
+guide_title_1 | Chào mừng tới nông trại mè! | Welcome to the sesame farm!
+guide_body_1 | Bạn là một nông dân trồng mè. Chú Tư, thương lái trong xóm, sẽ mua mọi gói mè bạn đóng.\n\nMục tiêu: bán đủ 1.000.000.000 (một tỷ) gói mè.\n\nNghe phi lý? Đúng vậy! Đóng bằng tay thì cả đời cũng không xong. Cách chơi là:\n1. Đóng vài gói đầu tiên bằng tay để kiếm tiền.\n2. Dùng tiền mua dụng cụ tốt hơn, rồi mua máy.\n3. Máy tự làm thay bạn, càng nhiều máy càng nhanh, cho tới một tỷ gói.\n\nCác trang sau chỉ từng bước. Bấm "Tiếp" để đọc tiếp, hoặc ✕ để đóng. | You're a sesame farmer. Uncle Tu, the village trader, buys every pack you make.\n\nGoal: sell 1,000,000,000 (one billion) packs of sesame.\n\nSounds absurd? It is! By hand it would take forever. Here's how you play:\n1. Pack your first few packs by hand to earn money.\n2. Spend it on better tools, then machines.\n3. Machines do the work for you. More machines, more packs, all the way to a billion.\n\nThe next pages walk you through every step. Press "Next" to continue, or ✕ to close.
+guide_title_2 | Đọc màn hình | Reading the screen
+guide_body_2 | • Giữa trên cùng: tổng số gói đã bán, thanh tiến độ tới 1 tỷ, và tốc độ máy tự làm (gói/giây).\n• Góc trên bên phải: số tiền bạn đang có.\n• Ngay dưới tiền: đơn hàng hiện tại của chú Tư. Làm xong đơn thì được thưởng thêm tiền.\n• Góc trên bên trái: thông báo ngắn (nâng cấp xong, đơn xong...).\n• Giữa màn hình: dấu ngắm. Nhìn vào đồ vật nào thì dòng chữ cạnh dấu ngắm cho biết bấm phím gì để dùng nó.\n• Đang cầm túi hay muỗng thì có số gam hiện cạnh dấu ngắm. | • Top center: total packs sold, a progress bar toward one billion, and how fast your machines work (packs/s).\n• Top right: your money.\n• Just below the money: Uncle Tu's current order. Finish it for a bonus.\n• Top left: short notices (upgrade bought, order done...).\n• Screen center: the crosshair. Look at any object and the text next to it tells you which key to press.\n• While holding a bag or the scoop, its weight in grams shows next to the crosshair.
+guide_title_3 | Điều khiển | Controls
+guide_body_3 | Di chuyển\n   W A S D: đi lại            Chuột: nhìn quanh\n\nCầm nắm (bàn tay của bạn)\n   Giữ chuột trái: cầm đồ vật đang nhìn. Buông chuột trái là thả xuống.\n   Giữ chuột phải (khi đang cầm): nghiêng đồ về phía trước để đổ mè.\n   Cuộn chuột: đưa đồ đang cầm ra xa hoặc kéo lại gần.\n   F: ném đồ đang cầm.\n\nKhác\n   E: dùng máy, lấy túi mới, lấy nhãn, cắt cây (có việc phải GIỮ E).\n   Tab: mở bảng nâng cấp.      Esc: tạm dừng, cài đặt, xem lại hướng dẫn. | Moving\n   W A S D: walk            Mouse: look around\n\nHandling things (your hand)\n   Hold left click: pick up what you're looking at. Release to put it down.\n   Hold right click (while holding): tilt the item forward to pour.\n   Scroll: push the held item away or pull it closer.\n   F: throw what you're holding.\n\nOther\n   E: use machines, take a new bag or label, cut plants (some actions need you to HOLD E).\n   Tab: open upgrades.      Esc: pause, settings, reopen this guide.
+guide_title_4 | Nông trại ở đâu, có gì? | Where is everything?
+guide_body_4 | Lúc bắt đầu, bạn đứng trước bàn đóng gói, mặt nhìn vào tường nhà kho.\n\nTừ trái sang phải dọc bức tường:\n   Trạm Đập mè → Trạm Sàng sảy → Bếp Rang → Thùng mè (gỗ) → Bàn đóng gói → Thùng giao hàng (xanh lá).\n\n• Trên bàn đóng gói: muỗng xúc mè, vài túi rỗng, chồng túi (lấy thêm túi), máy ép miệng túi, chồng nhãn.\n• Bảng nâng cấp treo trên tường, ngay sau bàn đóng gói.\n• Chú Tư đứng ở phía bên phải, cạnh xe tải.\n• Ruộng mè nằm ở phía sau lưng bạn. | You start in front of the packing table, facing the barn wall.\n\nFrom left to right along the wall:\n   Threshing → Winnowing → Roasting stove → Seed bin (wooden) → Packing table → Delivery crate (green).\n\n• On the packing table: the scoop, a few empty bags, a bag stack (for more bags), the bag sealer and the label stack.\n• The upgrade board hangs on the wall right behind the packing table.\n• Uncle Tu stands off to the right, next to his truck.\n• The sesame field is behind you.
+guide_title_5 | Bước 1: Xúc mè bằng muỗng | Step 1: Scoop the sesame
+guide_body_5 | Muỗng là loại muỗng xúc kiểu máng: phía sau kín, mũi phía trước hở. Mè vào và ra đều qua mũi.\n\n1. Nhìn vào muỗng trên bàn, giữ chuột trái để cầm lên. Mũi muỗng tự quay ra phía trước.\n2. Vẫn giữ chuột trái, nhìn xuống thùng mè gỗ bên trái bàn.\n3. Đưa mũi muỗng chạm vào mè trong thùng (cuộn chuột để chỉnh xa gần). Mè tự vào muỗng, số gam tăng dần.\n4. Muỗng chứa được khoảng 60g. Đầy thì nhấc lên, giữ muỗng nằm ngang để mè không rơi.\n\nMè trong thùng còn ít? Cứ hạ muỗng chạm đáy thùng là vét được hết. | The scoop is a trough scoop: closed at the back, open at the front tip. Seeds go in and out through the tip.\n\n1. Look at the scoop on the table and hold left click to pick it up. The tip turns to face forward on its own.\n2. Keep holding left click and look down at the wooden seed bin left of the table.\n3. Push the tip into the seeds (scroll to move it nearer or farther). Seeds flow in and the gram count rises.\n4. The scoop holds about 60g. When it's full, lift it and keep it level so nothing spills.\n\nBin running low? Just lower the scoop to the bottom; it scrapes up every last seed.
+guide_title_6 | Bước 2: Đổ mè vào túi | Step 2: Pour into a bag
+guide_body_6 | Mỗi gói chuẩn là 100 gram. Túi chứa tối đa 140g.\n\n1. Đưa mũi muỗng lên ngay trên miệng một túi vàng đang đứng trên bàn.\n2. Giữ chuột phải: mũi muỗng chúc xuống và mè chảy vào túi. Muỗng càng đầy thì chúc nhẹ là chảy; gần hết thì phải chúc sâu hơn.\n3. Nhìn vào túi để xem số gam. Thường phải xúc 2 lần cho đủ 100g.\n4. Gần đủ thì buông chuột phải, muỗng nằm ngang lại và ngừng chảy.\n\nĐổ lố? Cầm túi lên, nghiêng đổ bớt ngược vào thùng mè. Mè rơi vào thùng không mất hạt nào.\nTúi bị đổ? Buông muỗng, cầm túi dựng lại. | A standard pack is 100 grams. A bag holds up to 140g.\n\n1. Hold the scoop's tip right above the opening of a yellow bag standing on the table.\n2. Hold right click: the tip dips down and seeds pour into the bag. A full scoop pours at a slight dip; a nearly empty one needs a deeper dip.\n3. Look at the bag to see its weight. You'll usually need 2 scoops for 100g.\n4. Almost there? Release right click; the scoop levels out and stops pouring.\n\nOverpoured? Pick up the bag and tilt some back into the seed bin. Seeds that land in the bin aren't lost.\nBag knocked over? Drop the scoop and set the bag upright.
+guide_title_7 | Bước 3: Ép miệng túi và dán nhãn | Step 3: Seal and label
+guide_body_7 | Ép miệng túi (bắt buộc, chú Tư không nhận túi hở):\n1. Cầm túi đã có mè, đặt vào khe của máy ép ở bên phải bàn.\n2. Nhìn vào máy ép, bấm E. Miệng túi được ép kín, có viền đỏ răng cưa.\n   Túi gần như trống thì máy không ép.\n\nDán nhãn (không bắt buộc, nhưng gói có nhãn bán đắt hơn):\n1. Nhìn vào chồng nhãn trắng ở góc phải bàn, bấm E để lấy một tờ nhãn.\n2. Giữ chuột trái để cầm nhãn, chạm nhãn vào thân túi. Nhãn tự dính vào.\n\nCần thêm túi rỗng? Nhìn vào chồng túi vàng trên bàn, bấm E. | Seal the bag (required, Uncle Tu won't take open bags):\n1. Pick up a filled bag and place it in the slot of the sealer on the right of the table.\n2. Look at the sealer and press E. The top gets sealed with a red crimped edge.\n   The sealer refuses nearly empty bags.\n\nAdd a label (optional, but labeled packs sell for more):\n1. Look at the white label stack at the right corner of the table and press E to take one.\n2. Hold left click to grab the label and touch it to the bag. It sticks on its own.\n\nNeed more empty bags? Look at the yellow bag stack on the table and press E.
+guide_title_8 | Bước 4: Giao hàng, nhận tiền | Step 4: Deliver and get paid
+guide_body_8 | Thả túi đã ép vào thùng giao hàng xanh lá bên phải bàn. Chú Tư trả tiền ngay và nhận xét gói của bạn:\n\n   HOÀN HẢO!  lệch dưới 3g so với 100g VÀ có nhãn: giá cao nhất (thưởng thêm 50%).\n   Đẹp!  lệch dưới 10g.\n   Hơi thiếu... / Hơi dư...  lệch nhiều hơn. Vẫn bán được nhưng rẻ hơn, lệch càng xa càng rẻ.\n\n• Có nhãn: giá nhân thêm 25%.\n• Đơn hàng của chú Tư (góc trên bên phải) có khi cần gói có nhãn, gói hoàn hảo, hoặc gói đóng bằng tay. Làm đúng đơn để nhận tiền thưởng.\n\nRồi lặp lại: xúc, đổ, ép, dán, giao. | Drop the sealed bag into the green delivery crate right of the table. Uncle Tu pays right away and rates your pack:\n\n   PERFECT!  within 3g of 100g AND labeled: top price (+50% bonus).\n   Nice!  within 10g.\n   A bit light... / A bit heavy...  further off. Still sells, but for less; the further off, the cheaper.\n\n• Labeled: price ×1.25.\n• Uncle Tu's orders (top right) sometimes ask for labeled, perfect or hand-made packs. Fill them for a bonus.\n\nThen repeat: scoop, pour, seal, label, deliver.
+guide_title_9 | Hết mè? Tự làm ra mè | Out of sesame? Make more
+guide_body_9 | Bảng nhỏ nổi trên thùng mè cho biết còn bao nhiêu gam (≈ bao nhiêu gói). Hết thì làm theo 4 bước:\n\n1. THU HOẠCH: ra ruộng mè sau lưng. Nhìn vào một cây đã chín, GIỮ E để cắt, được một bó mè. Cây đang lớn sẽ hiện % (mọc lại sau khoảng 25 giây).\n2. ĐẬP: giữ chuột trái để vác bó mè, mang tới trạm Đập mè (đầu bên trái tường), thả bó vào. Bấm E liên tục để đập lấy hạt.\n3. SÀNG SẢY: tới trạm kế bên, GIỮ E để sàng bay vỏ.\n4. RANG: tới bếp rang, GIỮ E để đảo mè. Mè rang xong tự chảy vào thùng mè.\n\nBảng trên mỗi trạm ghi "Đang chờ" là còn bao nhiêu gam mè chờ làm ở trạm đó. | The little sign above the seed bin shows how many grams (≈ packs) are left. When it runs out, follow 4 steps:\n\n1. HARVEST: go to the sesame field behind you. Look at a ripe plant and HOLD E to cut it into a bundle. Growing plants show a % (they regrow in about 25 seconds).\n2. THRESH: hold left click to carry the bundle to the Threshing station (left end of the wall) and drop it in. Press E repeatedly to beat out the seeds.\n3. WINNOW: at the next station, HOLD E to blow away the husks.\n4. ROAST: at the stove, HOLD E to stir. Roasted seeds flow into the seed bin by themselves.\n\nEach station's sign shows "Waiting": how many grams are queued there.
+guide_title_10 | Nâng cấp và tự động hóa | Upgrades and automation
+guide_body_10 | Bấm Tab (hoặc nhìn vào bảng trên tường, bấm E) để mở bảng nâng cấp. Mỗi công đoạn có 5 cấp:\n\n• Tay không: bạn làm hết.\n• Cấp 1 (dụng cụ): làm tay nhanh hơn, ví dụ muỗng bự xúc gấp đôi.\n• Cấp 2 trở lên (máy): công đoạn đó TỰ CHẠY, bạn không cần đứng làm. Bấm "+1 máy" để mua thêm máy, chạy nhanh hơn.\n• Thương hiệu (ô riêng trong bảng): mọi gói đều bán đắt hơn.\n\nMẹo: nâng cấp ĐIỂM NGHẼN trước, tức là trạm có số "Đang chờ" lớn nhất.\n\nMáy chạy tiếp cả khi bạn tắt game (tối đa 8 giờ, năng suất một nửa). Mở lại sẽ có tiền chờ sẵn. Game tự lưu mỗi 30 giây. | Press Tab (or look at the wall board and press E) to open upgrades. Each stage has 5 levels:\n\n• Bare hands: you do it all.\n• Level 1 (tool): faster by hand, e.g. the giant scoop holds twice as much.\n• Level 2 and up (machines): that stage RUNS BY ITSELF. Press "+1 machine" to buy more and go faster.\n• Brand (its own panel on the board): every pack sells for more.\n\nTip: upgrade the BOTTLENECK first, the station with the biggest "Waiting" number.\n\nMachines keep running while the game is closed (up to 8 hours, at half speed). Your money will be waiting. The game autosaves every 30 seconds.
+guide_title_11 | Bị kẹt? Thử cách này | Stuck? Try this
+guide_body_11 | • Chuột không xoay được góc nhìn: bấm chuột trái một lần vào cửa sổ game.\n• Không cầm được đồ: đứng gần hơn và nhìn thẳng vào nó, chờ dòng chữ "[Chuột trái]" hiện ra.\n• Muỗng không xúc được mè: mũi muỗng phải chạm vào mè, đừng ngửa mũi lên quá cao. Xem bảng trên thùng còn mè không.\n• Mè rơi ra khi đang cầm: bạn đang giữ chuột phải, buông ra để muỗng nằm ngang.\n• Thùng xanh không nhận túi: túi chưa ép miệng.\n• Máy ép không ép: túi chưa nằm trong khe máy, hoặc túi gần như trống.\n• Rơi đồ xuống đất: cứ nhặt lên dùng tiếp. Mè rơi xuống đất thì chú Tư không thấy đâu.\n\nXem lại hướng dẫn này bất cứ lúc nào: Esc → Hướng dẫn. Chúc bạn sớm thành tỷ phú... gói mè! | • Mouse doesn't turn the view: click once inside the game window.\n• Can't pick something up: get closer and look straight at it until "[Left click]" appears.\n• Scoop won't pick up seeds: the tip must touch the seeds; don't point it up too steeply. Check the bin's sign for seeds left.\n• Seeds fall out while carrying: you're holding right click. Release it so the scoop levels out.\n• Green crate rejects the bag: it isn't sealed yet.\n• Sealer does nothing: the bag isn't in the slot, or it's nearly empty.\n• Dropped something? Just pick it up again. Seeds on the floor? Uncle Tu won't notice.\n\nReopen this guide any time: Esc → How to play. Good luck becoming a billionaire... of sesame packs!
+
+Đóng gói bằng tay thì cả đời cũng không tới. Hãy kiếm tiền, nâng cấp dụng cụ, rồi xây máy móc tự động cho từng công đoạn.
+
+Đơn hàng của chú Tư hiện ở góc màn hình. Xong đơn thì có tiền thưởng. | You're a sesame farmer. Uncle Tu buys your sesame, and the goal is to sell 1,000,000,000 packs.
+
+Packing by hand will never get you there. Earn money, upgrade your tools, then build machines to automate every stage.
+
+Uncle Tu's current order is shown in the corner. Finishing an order pays a bonus.
+Chuột trái: cầm lên / thả xuống
+Chuột phải (giữ): nghiêng đồ đang cầm để đổ
+Cuộn chuột: đưa đồ xa hoặc gần
+F: ném đồ đang cầm
+E: dùng máy, lấy túi, lấy nhãn (có khi phải giữ E)
+Tab: bảng nâng cấp       Esc: tạm dừng, cài đặt
+
+Nhìn vào đồ vật sẽ hiện gợi ý nên bấm gì. | WASD: walk       Mouse: look around
+Left click: pick up / drop
+Right click (hold): tilt what you hold to pour
+Scroll: move the item nearer or farther
+F: throw what you hold
+E: use machines, take bags and labels (sometimes hold E)
+Tab: upgrades       Esc: pause, settings
+
+Look at an object to see what you can do with it.
+2. Đưa muỗng lên miệng túi vàng, giữ chuột phải để đổ. Canh cho đủ 100g (xem số trên túi).
+3. Đặt túi vào máy ép đỏ, bấm E để ép kín miệng.
+4. Bấm E ở chồng nhãn để lấy nhãn, cầm nhãn chạm vào túi là dính.
+5. Thả túi vào thùng giao hàng xanh. Chú Tư trả tiền.
+
+Đúng 100g, ép kín, có nhãn là gói HOÀN HẢO, bán giá cao nhất. | 1. Grab the scoop and dip it into the grey seed bin.
+2. Hold it over a yellow bag and hold right click to pour. Aim for 100g (the bag shows the weight).
+3. Put the bag in the red sealer and press E.
+4. Press E at the label stack, then touch the bag with the label to stick it.
+5. Drop the bag in the green delivery crate. Uncle Tu pays you.
+
+100g, sealed and labeled is a PERFECT pack and sells for the most.
+
+1. Ruộng mè: giữ E vào cây đã chín để cắt, được một bó mè.
+2. Vác bó mè (chuột trái), thả vào trạm Đập mè, bấm E để đập lấy hạt.
+3. Trạm Sàng sảy: giữ E cho bay vỏ.
+4. Trạm Rang: giữ E để đảo mè. Mè rang xong vào thẳng thùng mè.
+
+Cây cắt rồi sẽ tự mọc lại sau một lúc. | The sign above the seed bin shows what's left. When it runs out, make more:
+
+1. Sesame field: hold E on a ripe plant to cut it into a bundle.
+2. Carry the bundle (left click), drop it into the Threshing station, press E to thresh.
+3. Winnowing station: hold E to blow away the husks.
+4. Roasting station: hold E to stir. Roasted seeds go straight to the seed bin.
+
+Cut plants grow back after a while.
+
+• Cấp 1 mỗi công đoạn: dụng cụ tốt hơn, làm tay nhanh hơn.
+• Từ cấp 2: có máy, công đoạn đó tự chạy. Mua thêm máy để chạy nhanh hơn.
+• Thương hiệu: mỗi gói bán được giá cao hơn.
+
+Máy chạy tiếp cả khi bạn tắt game. Lúc quay lại sẽ có tiền đang chờ.
+
+Điểm nghẽn ở đâu thì nâng cấp chỗ đó: xem số "Đang chờ" trên bảng của từng trạm. | Press Tab (or E at the upgrade board) to spend money.
+
+• Level 1 of each stage: better tools, faster by hand.
+• Level 2 and up: machines, so that stage runs by itself. Buy more machines to go faster.
+• Brand: every pack sells for more.
+
+Machines keep running while the game is closed. Your money will be waiting.
+
+Upgrade the bottleneck: check the "Waiting" number on each station's sign.
+• Mè rơi xuống đất thì thôi, chú Tư không thấy đâu.
+• Ngay cả khi đã có robot, bạn vẫn tự tay đóng gói được. Có những đơn chỉ nhận gói đóng tay.
+• Mở lại hướng dẫn này bất cứ lúc nào trong menu Esc.
+
+Chúc bạn sớm thành tỷ phú... gói mè! | • Overpoured? Tilt the bag back over the seed bin. No seeds are lost.
+• Seeds on the floor? Uncle Tu won't notice.
+• Even with robots, you can always pack by hand. Some orders only accept hand-made packs.
+• Open this guide any time from the Esc menu.
+
+Good luck becoming a billionaire... of sesame packs!
 welcome_back_title | Chào mừng quay lại! | Welcome back!
 welcome_back_body | Bạn đi vắng {0}.\nTrong lúc đó dây chuyền đã đóng {1} gói\nvà kiếm được {2}. | You were away for {0}.\nMeanwhile the line packed {1} packs\nand earned {2}.
 

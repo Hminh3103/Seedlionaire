@@ -100,6 +100,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Seedlionaire.Packing.Grabbable
   handling: 0.8
   promptKey: prompt_grab_bundle
+  alignToView: 0
+  maxTilt: 0
 --- !u!114 &2946959671816464770
 MonoBehaviour:
   m_ObjectHideFlags: 0

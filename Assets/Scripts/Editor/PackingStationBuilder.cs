@@ -76,6 +76,8 @@ namespace Seedlionaire.EditorTools
 
             // ---- Chồng túi ----
             var bagStack = Box("BagStack", t, new Vector3(-0.2f, top + 0.04f, 0.62f), new Vector3(0.2f, 0.08f, 0.12f), paperMat);
+            if (GeneratedArt.Place("BagStack", t, new Vector3(-0.2f, top, 0.62f), spinners: false) != null)
+                GeneratedArt.HideRenderers(bagStack);
             var bagDisp = bagStack.AddComponent<Dispenser>();
             var bagSpawn = Empty("Spawn", t, new Vector3(-0.05f, top + 0.05f, 0.3f));
             SetField(bagDisp, "prefab", bagPrefab);
@@ -114,31 +116,70 @@ namespace Seedlionaire.EditorTools
             return new Result { root = root, seedSource = source, autoPackerSpot = autoSpot };
         }
 
+        /// <summary>
+        /// Muỗng xúc kiểu máng, dùng model Assets/Art/Generated/Scoop (Tools/blender/assets_props.py → small_scoop).
+        /// Hệ trục: mũi (đầu hở) chĩa +Z, cán ở -Z, gốc ở giữa đáy. Ống dài 0,17 m, bán kính 0,055 m;
+        /// 30% phía sau là ống kín, từ đó mép trên vát xuống tới mũi (mép mũi cao ~0,04 m).
+        /// Collider là các khối ghép gần đúng hình máng; không có model thì các khối này hiện ra làm hình tạm.
+        /// </summary>
         static GameObject BuildScoop(Transform parent, Vector3 localPos, Material metal, Material sesame)
         {
+            const float L = 0.17f, R = 0.055f, wall = 0.006f;
+            const float backZ = -L / 2f, closedEnd = -L / 2f + L * 0.3f;
             var scoop = new GameObject("Scoop");
             scoop.transform.SetParent(parent, false);
             scoop.transform.localPosition = localPos;
-            var size = new Vector3(0.1f, 0.06f, 0.12f);
-            const float wall = 0.006f;
-            AddWalls(scoop.transform, size, wall, metal);
-            Box("Handle", scoop.transform, new Vector3(0f, 0.045f, -0.13f), new Vector3(0.025f, 0.018f, 0.15f), metal);
-            var fill = Box("Fill", scoop.transform, new Vector3(0f, 0.02f, 0f), new Vector3(size.x - wall * 2f, 0.01f, size.z - wall * 2f), sesame, false);
+            var tr = scoop.transform;
+
+            var parts = new System.Collections.Generic.List<GameObject>
+            {
+                Box("Bottom", tr, new Vector3(0f, wall / 2f, 0f), new Vector3(0.07f, wall, L), metal),
+                Box("Side_L", tr, new Vector3(-0.05f, 0.03f, 0f), new Vector3(wall, 0.045f, L), metal),
+                Box("Side_R", tr, new Vector3(0.05f, 0.03f, 0f), new Vector3(wall, 0.045f, L), metal),
+                // phần ống kín phía sau
+                Box("Back_Cap", tr, new Vector3(0f, R, backZ + wall / 2f), new Vector3(0.1f, 2f * R, wall), metal),
+                Box("Back_Top", tr, new Vector3(0f, 2f * R - wall / 2f, (backZ + closedEnd) / 2f), new Vector3(0.08f, wall, closedEnd - backZ), metal),
+                Box("Back_UpL", tr, new Vector3(-0.047f, 0.08f, (backZ + closedEnd) / 2f), new Vector3(wall, 0.05f, closedEnd - backZ), metal),
+                Box("Back_UpR", tr, new Vector3(0.047f, 0.08f, (backZ + closedEnd) / 2f), new Vector3(wall, 0.05f, closedEnd - backZ), metal),
+                Box("Handle", tr, new Vector3(0f, 0.068f, backZ - 0.07f), new Vector3(0.025f, 0.025f, 0.13f), metal),
+            };
+
+            // Đống mè trong lòng máng (khối cầu dẹt, phình to theo lượng mè).
+            var fill = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            fill.name = "Fill";
+            Object.DestroyImmediate(fill.GetComponent<Collider>());
+            fill.transform.SetParent(tr, false);
+            fill.transform.localPosition = new Vector3(0f, wall, -0.01f);
+            fill.transform.localScale = new Vector3(0.084f, 0.05f, 0.14f);
+            fill.GetComponent<MeshRenderer>().sharedMaterial = sesame;
+
+            if (GeneratedArt.Place("Scoop", tr, Vector3.zero, yaw: -90f, spinners: false) != null)
+                foreach (var p in parts) GeneratedArt.HideRenderers(p);
 
             var c = scoop.AddComponent<SeedContainer>();
+            c.mouthKind = SeedContainer.MouthKind.Front;
             c.capacity = 60f;
             c.innerBottom = wall;
-            c.rimHeight = size.y;
-            c.mouthHalfSize = new Vector2(size.x / 2f - wall, size.z / 2f - wall);
+            c.rimHeight = R * 0.7f;
+            c.mouthHalfSize = new Vector2(0.045f, 0.02f);
+            c.spoutLocal = new Vector3(0f, 0.014f, L / 2f + 0.004f);
+            c.scoopProbeLocal = new Vector3(0f, 0.016f, L / 2f - 0.035f);
             c.canScoop = true;
             c.scoopRate = 160f;
             c.fillVisual = fill.transform;
-            scoop.AddComponent<Pourer>();
-            var catcher = Trigger("Catcher", scoop.transform, new Vector3(0f, size.y / 2f, 0f), new Vector3(size.x - wall * 2.5f, size.y - wall, size.z - wall * 2.5f));
+            c.pileVisual = true;
+            var pourer = scoop.AddComponent<Pourer>();
+            // Mũi chúc xuống bao nhiêu độ thì bắt đầu chảy: đầy chỉ cần 8°, gần hết phải 35°.
+            SetFloat(pourer, "fullThreshold", 8f);
+            SetFloat(pourer, "emptyThreshold", 35f);
+            SetFloat(pourer, "rampDegrees", 30f);
+            var catcher = Trigger("Catcher", tr, new Vector3(0f, 0.03f, -0.005f), new Vector3(0.08f, 0.05f, 0.14f));
             catcher.gameObject.AddComponent<SeedCatcher>().SetReceiver(c);
             MakeDynamic(scoop, 0.2f);
             var g = scoop.AddComponent<Grabbable>();
             g.promptKey = "prompt_grab_scoop";
+            g.alignToView = true;
+            g.maxTilt = 45f; // giữ chuột phải thì mũi chúc xuống tối đa 45°, không lật ngược để mè đổ hết ra ngoài
             return scoop;
         }
 
@@ -153,6 +194,16 @@ namespace Seedlionaire.EditorTools
             var sealedTop = Empty("SealedTop", body, Vector3.zero);
             Box("Lid", sealedTop.transform, new Vector3(0f, size.y - 0.006f, 0f), new Vector3(size.x, 0.012f, size.z), bagMat, false);
             Box("Crimp", sealedTop.transform, new Vector3(0f, size.y + 0.008f, 0f), new Vector3(size.x + 0.01f, 0.022f, 0.025f), crimpMat, false);
+            // Model túi + miệng ép (SesameBag, SesameBagSeal): thay hình khối, giữ collider của các thành túi.
+            if (GeneratedArt.Place("SesameBag", body, Vector3.zero, spinners: false) != null)
+            {
+                foreach (Transform w in body)
+                    if (w.name.StartsWith("Side_") || w.name == "Bottom") GeneratedArt.HideRenderers(w.gameObject);
+                fill.transform.localScale = Vector3.Scale(fill.transform.localScale, new Vector3(0.92f, 1f, 0.92f));
+            }
+            if (GeneratedArt.Place("SesameBagSeal", sealedTop.transform, Vector3.zero, spinners: false) != null)
+                foreach (Transform w in sealedTop.transform)
+                    if (w.name == "Lid" || w.name == "Crimp") GeneratedArt.HideRenderers(w.gameObject);
 
             var c = bag.AddComponent<SeedContainer>();
             c.capacity = 140f;

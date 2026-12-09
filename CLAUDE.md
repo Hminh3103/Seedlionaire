@@ -117,7 +117,7 @@ Claude tự cập nhật mục "Giai đoạn hiện tại" và "Tiến độ" tr
 
 (Ghi các ý tưởng phát sinh ở đây, chưa làm.)
 
-- Thay khối hình bằng model CC0 (Kenney Farm Kit, Quaternius) cho nhà kho, xe tải, máy móc, chú Tư. (06/12/2026: đã thêm hàng rào, cây cỏ, nhà nền, xe tải qua `ArtLibrary.cs`; cây mè dựng bằng Blender, chưa gắn vào cảnh; còn dụng cụ, máy móc, chú Tư.)
+- Thay khối hình bằng model CC0 (Kenney Farm Kit, Quaternius) cho nhà kho, xe tải, máy móc, chú Tư. (06/12/2026: đã thêm hàng rào, cây cỏ, nhà nền, xe tải qua `ArtLibrary.cs`; cây mè dựng bằng Blender, chưa gắn vào cảnh; còn dụng cụ, máy móc, chú Tư. 09/12/2026: muôi, túi mè, miệng ép, chồng túi dựng bằng Blender (`assets_props.py`: SesameBag, SesameBagSeal, BagStack; muôi dùng model Scoop có sẵn, kiểu muỗng xúc máng đổ ra mũi) và đã gắn vào bàn đóng gói.)
 - Font tiếng Việt riêng có giấy phép OFL (vd. Baloo 2, Be Vietnam Pro) đặt ở `Assets/Resources/Fonts/GameFont`.
 - Nhạc nền nhẹ (hiện chỉ có tiếng gió và chim).
 - Shader kiểu đất sét (viền tối, vân tay mờ) thay cho URP Lit.

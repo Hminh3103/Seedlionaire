@@ -38,12 +38,19 @@ namespace Seedlionaire.Packing
             }
         }
 
+        [Tooltip("Còn mè là muỗng chạm đáy thùng múc được, dù lớp mè mỏng (m).")]
+        public float minScoopDepth = 0.08f;
+
+        /// <summary>Điểm (trong lòng muỗng) có đang ngập trong mè không.
+        /// Khi mè còn ít, mặt mè thật rất thấp nên coi như lớp mè dày ít nhất minScoopDepth,
+        /// để muỗng chạm đáy vẫn vét được tới hạt cuối cùng.</summary>
         public bool IsBelowSurface(Vector3 worldPoint)
         {
             if (!infinite && grams <= 0.01) return false;
             Vector3 p = transform.InverseTransformPoint(worldPoint);
+            float surface = Mathf.Max(SurfaceLocalY, innerBottom + minScoopDepth);
             return Mathf.Abs(p.x) < innerSize.x * 0.5f && Mathf.Abs(p.z) < innerSize.z * 0.5f &&
-                   p.y > innerBottom - 0.02f && p.y < SurfaceLocalY;
+                   p.y > innerBottom - 0.02f && p.y < surface;
         }
 
         public float Take(float want)
@@ -75,7 +82,7 @@ namespace Seedlionaire.Packing
             float y = SurfaceLocalY;
             bool show = infinite || grams > 0.5;
             surfaceVisual.gameObject.SetActive(show);
-            float h = Mathf.Max(0.005f, y - innerBottom);
+            float h = Mathf.Max(0.015f, y - innerBottom);
             surfaceVisual.localScale = new Vector3(innerSize.x, h, innerSize.z);
             surfaceVisual.localPosition = new Vector3(0f, innerBottom + h * 0.5f, 0f);
         }
